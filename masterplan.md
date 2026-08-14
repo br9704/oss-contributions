@@ -1,7 +1,7 @@
 # masterplan.md — oss-contributions
 # From an empty folder to a weekly queue that makes 1–2 real contributions a month happen
 
-> **Current sprint: Sprint 3** (move this pointer at every close)
+> **Current sprint: Sprint 4** (move this pointer at every close)
 >
 > Status: `[ ]` not started · `[~]` in progress · `[x]` done · `[⏭]` deferred (+reason)
 >
@@ -198,18 +198,49 @@ Sprint 3.
 ## Sprint 3 — Fetch + normalize candidates
 **TL;DR: one `Candidate` shape, deduped and cached, for the whole watchlist.**
 
-- [ ] `src/candidate.ts` (CONTRACT): `{ repo, number, title, url, createdAt, updatedAt, comments,
-      reactions, labels[], assignee, lane, hasLinkedPR, bodyExcerpt, reproPresent, firstSeenAt }`
-- [ ] Filter at fetch: open · unassigned · not a PR · not `waiting on submitter`/`waiting on spec`/
-      `duplicate`/`question` · exclude anything with a linked open PR (contested)
-- [ ] `hasLinkedPR` via the timeline endpoint (`cross-referenced` events) — core REST, not search
-- [ ] Dedupe against previous runs; `firstSeenAt` persists so "fresh" means fresh to the queue
-- [ ] `runs/<iso-date>.json` raw artifact per scan — auditable, never overwritten
+- [x] `src/candidate.ts` (CONTRACT): `{ repo, number, title, url, createdAt, updatedAt, comments,
+      reactions, labels[], lane, hasLinkedPR, bodyExcerpt, reproPresent, firstSeenAt, personalUse }`
+- [x] Filter at fetch: open · unassigned (both `assignee` and `assignees`) · not a PR · plus each
+      repo's own `avoid` labels from its policy, matched case-insensitively
+- [x] `hasLinkedPR` via the timeline endpoint (`cross-referenced` + source PR still open) — core
+      REST, not search; bounded by `--linked-pr-budget` (default 40)
+- [x] Contested issues dropped with a logged reason, and the repo's `kept` count reconciled
+- [x] Dedupe by `repo#number`; `firstSeenAt` persists in `runs/state.json` so "fresh" means fresh
+      to the queue rather than fresh to GitHub
+- [x] `runs/<iso>.json` raw artifact per scan — never overwritten
+- [x] Policy drift: each repo's CONTRIBUTING SHA recorded per run; a change is reported, and the
+      first sighting is a baseline rather than false drift (carried from Sprints 1–2)
+- [x] `detectRepro` / `excerpt` heuristics; `ossq scan` wired end to end
+- [x] `test/scan.test.ts` — scan-level behaviour against a stub client, offline and deterministic
 
 **Acceptance:** full watchlist scan produces a deduped candidate set · re-running within the cache
 window makes zero network calls · a candidate with an open linked PR is excluded and the exclusion
 is logged with its reason.
-**As-shipped delta:** · **Deferred:**
+**Acceptance result: PASS** — live scan over 12 repos yields **604 candidates, 0 duplicates**; the
+immediate re-run reported **`0 core · 0 search` requests**, entirely from cache; **17 contested
+issues** were dropped, each with `"an open PR already references it — contested"` recorded against
+its repo. 111 tests green, `tsc --noEmit` clean.
+
+**As-shipped delta:**
+- **The REST issues endpoint is PR-dominated, and one page starves the best repos.** Measured on the
+  live watchlist: **89 of vercel/ai's first 100 results were pull requests**, 74 of `servers`', 70 of
+  mastra's. The first implementation pulled one page and produced **3 candidates from vercel/ai**.
+  Added adaptive pagination — pull pages until 60 *non-PR* issues are seen or a 4-page cap is hit —
+  which took the run from **332 to 604 candidates**, and vercel/ai from 3 to 42. Sprint 2's finding
+  that warm requests are nearly free is what makes this affordable.
+- `resolveLinkedPRs` deliberately leaves `hasLinkedPR` as `undefined` beyond its budget or on error.
+  Guessing "no" would promote a contested issue to the top of the queue — the worst failure this tool
+  has — so unknown stays unknown, and only a confirmed `true` causes a drop.
+- Every rejection carries a reason and lands in the run artifact. The exclusion reasons turned out to
+  be the most informative output of the whole sprint: `block/goose` drops 45 of ~100 as already
+  assigned (they assign heavily), and `mastra` drops 21 as `status: needs triage`, which is exactly
+  the label that would have auto-closed a PR.
+- The atom fallback is wired as the catch path for a failed REST fetch, and everything it returns is
+  marked `degraded` — it carries no labels, no assignee and no comment count.
+
+**Deferred:** the live tokenless atom run (carried from Sprint 2) — the code path is wired and
+unit-tested, but forcing a real tokenless run belongs with Sprint 8's live pass · `RepoScan.error`
+is declared but never populated; failures currently fall through to the atom path instead.
 
 ---
 

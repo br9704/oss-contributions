@@ -175,14 +175,17 @@ oss-contributions/
 
 > Update at every sprint close.
 
-**Current state:** Sprint 2 closed. The guard, the two-lane rate governor, the ETag disk cache, the
-conditional-GET client, the atom fallback and the throttled search supplement all ship. 78 tests
-green, `tsc --noEmit` clean. A full 12-repo live scan runs twice with **zero 403s and zero
-backoffs**; warm runs come back 11/12 as 304 Not Modified, so a weekly re-scan costs almost nothing.
-**Sprint 3 (fetch + normalize candidates) is next.** Aethereum MCP tools still not loaded —
-`share_intent` and `declare_contract` (policy schema, plus the client/governor interfaces) are owed.
+**Current state:** Sprint 3 closed. The scan runs end to end: `ossq scan` reads all 12 repos,
+normalises candidates with per-repo label filtering, resolves linked PRs for a bounded shortlist,
+drops contested issues, dedupes, tracks first-seen across runs, detects CONTRIBUTING drift, and
+writes a raw run artifact. Live: **604 candidates, 0 duplicates, 17 contested dropped**; an
+immediate re-run made **zero network requests**. 111 tests green, `tsc --noEmit` clean.
+**Sprint 4 (scoring) is next.** Aethereum MCP tools still not loaded — `share_intent` and
+`declare_contract` (policy schema, `Candidate`, client/governor) are owed.
 
 Carry forward: Node's `--experimental-strip-types` rejects TypeScript parameter properties · a
 generated document must be a pure function of its input · **the `/rate_limit` endpoint lags badly —
-read the budget from `x-ratelimit-*` response headers instead** · `gh api <path> -f k=v` is a POST,
-which is why the guard refuses field flags without an explicit `-X GET`.
+read the budget from `x-ratelimit-*` response headers** · `gh api <path> -f k=v` is a POST, which is
+why the guard refuses field flags without an explicit `-X GET` · **the REST issues endpoint mixes in
+pull requests and busy repos are PR-dominated (89 of vercel/ai's first 100), so pagination must
+target non-PR issues, not raw results.**

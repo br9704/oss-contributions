@@ -10,10 +10,15 @@ import { writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { Command } from "commander";
 import { BRAND } from "./brand.ts";
+import { DiskCache } from "./github/cache.ts";
+import { GitHubClient, ghToken } from "./github/client.ts";
 import { findPolicy, loadWatchlist, repoRoot } from "./policy/load.ts";
 import { renderPlaybook, renderRepoRules } from "./policy/playbook.ts";
 import { isStale } from "./policy/schema.ts";
 import { Style } from "./report/style.ts";
+import { writeRunArtifact } from "./scan/artifact.ts";
+import { scan } from "./scan/scan.ts";
+import { loadState, saveState, statePath } from "./scan/state.ts";
 
 const program = new Command();
 
@@ -29,9 +34,45 @@ program
   .description(`scan the watchlist and write ${BRAND.queueFile}`)
   .option("--quiet", "no notification, no staging — for the weekly launchd run")
   .option("--no-cache", "ignore the local cache and re-fetch")
-  .action(() => {
+  .option("--linked-pr-budget <n>", "how many candidates get their linked-PR status resolved", "40")
+  .action(async (opts: { quiet?: boolean; cache?: boolean; linkedPrBudget?: string }) => {
     const style = new Style();
-    process.stdout.write(`${style.say("scan is not implemented yet — Sprint 3")}\n`);
+    const root = repoRoot();
+    const say = (s: string): void => void process.stdout.write(`${style.say(s)}\n`);
+
+    const watchlist = loadWatchlist();
+    const state = loadState(statePath(root));
+    const client = new GitHubClient({
+      token: await ghToken(),
+      cache: new DiskCache(resolve(root, ".cache")),
+      ...(opts.cache === false ? { cacheMaxAgeMs: 0 } : {}),
+    });
+
+    const result = await scan({
+      client,
+      watchlist,
+      state,
+      linkedPRBudget: Number(opts.linkedPrBudget ?? "40"),
+      ...(opts.quiet === true ? {} : { onProgress: say }),
+    });
+
+    saveState(statePath(root), state);
+    writeRunArtifact(root, result);
+
+    process.stdout.write("\n");
+    say(`${style.green(String(result.candidates.length))} candidates from ${result.perRepo.length} repos`);
+    say(`linked-PR resolved  ${result.linkedPRChecked} · ${result.contested} contested dropped`);
+    if (result.duplicates > 0) say(`duplicates collapsed ${result.duplicates}`);
+    say(`requests            ${result.requests.core} core · ${result.requests.search} search`);
+
+    for (const d of result.drift) {
+      say(`⚠️  ${d.repo} CONTRIBUTING changed since the last scan — re-verify its policy`);
+    }
+    if (result.stalePolicies.length > 0) {
+      say(`⚠️  policies past their re-verify window: ${result.stalePolicies.join(", ")}`);
+    }
+
+    say(`queue rendering lands in Sprint 5 — raw run written to runs/`);
   });
 
 program
