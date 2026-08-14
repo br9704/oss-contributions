@@ -531,9 +531,14 @@ candidate with its reasoning.
 - [⏭] Decide: does this repo ever go public? **Decision deferred, and the safe default is already in
       force** — `git init`, no remote, nothing published. Both sides of the argument are written out in
       `HANDOFF.md`. Nothing depends on it, and changing it later costs one command.
-- [ ] Join the MCP Contributor Discord, say hello in `#inspector-dev`. **Staged:** invite link and
-      the CONTRIBUTING quote that makes it the highest-value move on the list.
-- [ ] Attend a community call (meet.modelcontextprotocol.io)
+- [~] Join the MCP Contributor Discord, say hello in `#inspector-dev`. **Prepared to the last step:**
+      `drafts/inspector-dev-intro.md` has a message ready to paste, an alternative opener for once you
+      have your own filed issue to point at, and notes on why each line is there. **Posting it is
+      yours and cannot be otherwise** — an agent introducing itself as a person in a maintainer
+      community would cost exactly the relationship this is meant to start.
+- [~] Attend a community call (meet.modelcontextprotocol.io). **Prepared:** link and the advice that
+      matters (turn up, listen, put the recurring slot in the calendar rather than deciding weekly).
+      Attending is a human being present in a meeting.
 - [x] Pick the first candidate; follow that repo's rules exactly. **Done** — picked
       `modelcontextprotocol/typescript-sdk#2619`. Their CONTRIBUTING exempts straightforward bug fixes
       with tests from the issue-first step, and the issue is unassigned with zero comments, so **no
