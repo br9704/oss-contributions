@@ -175,17 +175,25 @@ oss-contributions/
 
 > Update at every sprint close.
 
-**Current state:** Sprint 7 closed. Everything is built and wired except the parts that are Bruno's
-to run: `ossq scan | queue | rules | doctor`, the weekly launchd plist + installer (authored,
-lints clean, **not installed**), and the ccline statusline segment. 189 tests green, `tsc --noEmit`
-clean. **Sprint 8 (live dry-run + tuning) is next.** Aethereum MCP tools still not loaded —
-`share_intent` and `declare_contract` are owed.
+**Current state:** **Sprints 0–9 complete.** The engine is built, tested and running:
+`ossq scan | queue | rules | doctor`, a scored dual-lane queue in `CANDIDATES.md`, a ccline
+statusline segment, a weekly launchd job (authored, lints clean, **not installed**), and the
+contribution assets (`CHECKLIST.md`, `templates/`). 204 tests green, `tsc --noEmit` clean, zero 403s
+across full live scans.
+
+**Only Sprint 10 remains, and every item in it is Bruno's** — installing the launchd job, the
+public/private decision, joining `#inspector-dev`, picking the first candidate, and the adjacent
+writing. The agent does not do any of it.
+
+Owed to Aethereum whenever a session has the MCP tools loaded: `share_intent` for Sprints 0–9,
+`declare_contract` for the `ContributionPolicy`, `Candidate`, queue and segment interfaces, and
+`record_verification` for each sprint gate (evidence is committed under `runs/`).
 
 Carry forward: Node's `--experimental-strip-types` rejects TypeScript parameter properties · a
 generated document must be a pure function of its input · **read the rate budget from
 `x-ratelimit-*` response headers, not the lagging `/rate_limit` endpoint** · `gh api <path> -f k=v`
 is a POST · the REST issues endpoint is PR-dominated, so paginate toward non-PR issues · repo-level
-signals tie, so the queue needs a diversity cap · freshness measures from `createdAt` · **both the
-statusline and the launchd job execute TypeScript directly, so they need Node ≥ 22.18 — above the
-`engines` floor of 20, and `doctor` fails on it** · launchd gives a minimal PATH, so the plist sets
-one or `gh` is not found.
+signals tie, so the queue needs a diversity cap · freshness measures from `createdAt` · the
+statusline and launchd job need Node ≥ 22.18, above the `engines` floor of 20 · launchd gives a
+minimal PATH · **`issues.atom` returns 406 — GitHub retired the issues feed, so a token is required**
+· measure signal discrimination on the pool, never on the queue.

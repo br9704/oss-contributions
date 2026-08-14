@@ -1,7 +1,7 @@
 # masterplan.md — oss-contributions
 # From an empty folder to a weekly queue that makes 1–2 real contributions a month happen
 
-> **Current sprint: Sprint 9** (move this pointer at every close)
+> **Current sprint: Sprint 10 — OWNER-GATED. Sprints 0–9 are complete.** (move this pointer at every close)
 >
 > Status: `[ ]` not started · `[~]` in progress · `[x]` done · `[⏭]` deferred (+reason)
 >
@@ -474,21 +474,41 @@ artifact under `runs/` is the evidence and is committed.
 ## Sprint 9 — Contribution assets
 **TL;DR: the templates that make the human half fast and in his own voice.**
 
-- [ ] `templates/issue-bug.md` — repro-first, in Bruno's voice, mapped to inspector's required
-      fields (client: Web/TUI/CLI, version line, transport) and to the version-label rule
-- [ ] `templates/issue-prompt-submission.md` — inspector's "I fixed it locally" path: the exact
-      prompt text, before/after behaviour, how it was verified
-- [ ] `templates/pr-description.md` — what was broken, how it was reproduced, what changed, how it
-      was verified, `Fixes #N`; disclosure trailer where the project requires it
-- [ ] `CHECKLIST.md` — the per-contribution workflow from `ENGINEERPROMPT.md` Part 4, with the
-      non-negotiables: read CONTRIBUTING in full · never submit an unreproduced fix · failing test
-      first · full suite + linter · never post a claiming comment
-- [ ] Voice rules, written down: no LLM tells, no "I hope this helps", no restating the issue back
-      at the maintainer, no hedging. Short, specific, verifiable.
+- [x] `templates/issue-bug.md` — repro-first, with a per-repo section for the fields each one
+      actually requires (inspector's client/version/transport + version label, vercel/ai's minimal
+      repro, pydantic-ai's Logfire trace, goose's write-it-yourself rule)
+- [x] `templates/issue-prompt-submission.md` — inspector's "I fixed it locally" path, including
+      *why* the prompt is worth more to them than the diff, and the Discord door
+- [x] `templates/pr-description.md` — with the first-line linkage each repo checks for, a disclosure
+      block, and a pre-flight checklist
+- [x] `CHECKLIST.md` — the whole per-contribution workflow, one page
+- [x] `templates/VOICE.md` — the tells table, the disclosure guidance, and the read-it-back test
+- [x] `test/templates.test.ts` — 13 tests asserting the templates agree with `watchlist.json`
 
 **Acceptance:** templates exist for both lanes and match each target repo's required fields ·
 `CHECKLIST.md` is a page Bruno can follow without re-reading the brief.
-**As-shipped delta:** · **Deferred:**
+**Acceptance result: PASS** — both lanes covered; a test derives the requirements *from the policy
+data* and asserts the templates carry them, so every disclosure requirement, claiming-comment ban,
+version label, co-authorship credit and CLA in `watchlist.json` is provably present in the prose.
+204 tests green, `tsc --noEmit` clean.
+
+**As-shipped delta:**
+- **The templates are tested against the watchlist, which was not in the plan.** They restate policy
+  facts in prose, and prose drifts. If the queue says "disclosure required" and the PR template has
+  quietly lost that line, the tool has actively misled its user. The tests derive the list of
+  requirements from `watchlist.json` rather than hard-coding it, so adding a repo with a CLA or a
+  claiming-comment ban fails the suite until the templates cover it.
+- Added `templates/VOICE.md` as its own file rather than a section. It is the asset most likely to
+  be read on its own before writing anything, and burying it inside a PR template would have hidden
+  it exactly when it matters.
+- The prompt-submission template argues *why* inspector wants the prompt (their pipeline, their
+  design system, their ≥90% coverage gate) instead of just instructing. Following a rule you
+  understand is more reliable than following one you have been told.
+- `CHECKLIST.md` closes on the maintainership path rather than on the mechanics, because that is the
+  highest-value move available and the easiest to never get round to.
+
+**Deferred:** `contributed.md` is referenced by the checklist but not created — it should be written
+by the first real contribution, not pre-seeded with an empty table.
 
 ---
 
