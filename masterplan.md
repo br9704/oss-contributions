@@ -1,7 +1,7 @@
 # masterplan.md — oss-contributions
 # From an empty folder to a weekly queue that makes 1–2 real contributions a month happen
 
-> **Current sprint: Sprint 7** (move this pointer at every close)
+> **Current sprint: Sprint 8** (move this pointer at every close)
 >
 > Status: `[ ]` not started · `[~]` in progress · `[x]` done · `[⏭]` deferred (+reason)
 >
@@ -377,18 +377,43 @@ in front of it). 176 tests green, `tsc --noEmit` clean.
 ## Sprint 7 — Weekly schedule + doctor
 **TL;DR: authored and tested, installed by Bruno in Sprint 10.**
 
-- [ ] `scripts/launchd/dev.jaamaa.ossq.plist` — Monday 09:00 Australia/Melbourne, `StartCalendarInterval`,
-      logs to `runs/launchd.log`, runs `ossq scan --quiet`
-- [ ] `scripts/launchd/install.sh` — idempotent load/unload; **not run by the agent** (Sprint 10)
-- [ ] Missed-run behaviour: laptop asleep Monday → runs at next wake; the queue header states the
-      scan's actual timestamp so a stale queue is never mistaken for a fresh one
-- [ ] `ossq doctor`: gh token present + scopes · rate-limit headroom · cache state · queue age ·
-      ccline segment wired · launchd job loaded — each with a `>` line and a pass/fail
-- [ ] Notification on completion (macOS `osascript`), suppressed when the queue is empty
+- [x] `scripts/launchd/dev.jaamaa.ossq.plist` — Monday 09:00 local, `StartCalendarInterval`, logs to
+      `runs/launchd.log`, runs `ossq scan --quiet`, `ProcessType: Background` + `LowPriorityIO`
+- [x] `scripts/launchd/install.sh` — `--dry-run` / `--uninstall`, idempotent (boots out before
+      bootstrapping so a reinstall replaces rather than stacks), lints the rendered plist, and
+      refuses to install against a Node too old to run the job. **Not run by the agent** (Sprint 10).
+- [x] Missed-run behaviour documented in the plist itself: launchd runs the job at next wake, and
+      both `ossq queue` and the statusline grey out past 8 days, so a late run is visible
+- [x] `src/doctor.ts` + `ossq doctor` — eight checks, each with pass/warn/fail and the command that
+      fixes it; plus the last ledger entry
+- [x] `test/doctor.test.ts` — 13 tests
+- [⏭] macOS `osascript` completion notification — deferred, see below
 
 **Acceptance:** `plutil -lint` passes on the plist · `install.sh` is idempotent in a dry-run ·
 `ossq doctor` reports every surface, correctly showing the launchd job as *not installed*.
-**As-shipped delta:** · **Deferred:**
+**Acceptance result: PASS** — `plutil -lint` on the rendered plist returns `OK`; `--dry-run` is
+stable across repeated runs and reports the resolved node path, repo and schedule; `doctor` reports
+all eight surfaces and correctly showed **`warn  weekly job  not installed`** while every other
+surface passed. 189 tests green, `tsc --noEmit` clean.
+
+**As-shipped delta:**
+- **`StartCalendarInterval` fires in local time**, so the plist needs no timezone field and follows
+  daylight saving on its own — which is what actually makes "Monday 09:00 Melbourne" true year-round.
+- **The install script refuses to install against Node < 22**, because the job runs `src/cli.ts`
+  directly and launchd passes no flags. Without that check the job would install cleanly and then
+  fail silently every Monday at 09:00 — the worst possible failure mode for an invisible job.
+- launchd hands a job a minimal `PATH`, so the plist sets one explicitly. `gh` lives in
+  `/opt/homebrew/bin` and would otherwise not be found, silently degrading every scheduled scan to
+  the tokenless atom path.
+- **`doctor` exits 0 on warnings and 1 only on failures.** A fresh clone legitimately has no queue
+  and no launchd job; making that an error would train the exit code out of meaning anything.
+- The Node check is a `fail`, not a `warn` — it is the one condition that breaks both the statusline
+  and the weekly job, and it sits *above* this project's own `engines` floor of 20.
+
+**Deferred:** the completion notification — `osascript` from a launchd `Background` job does not
+reliably reach Notification Center without additional entitlements, and the statusline segment
+already surfaces a new queue ambiently, which was the actual goal. Revisit only if the segment turns
+out not to be enough.
 
 ---
 

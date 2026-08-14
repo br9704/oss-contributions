@@ -6,10 +6,12 @@
  * The agent's output is a file. There is no command that writes to GitHub, and
  * src/guard.ts makes that structural rather than aspirational.
  */
-import { writeFileSync } from "node:fs";
+import { existsSync, writeFileSync } from "node:fs";
+import { createRequire } from "node:module";
 import { resolve } from "node:path";
 import { Command } from "commander";
 import { BRAND } from "./brand.ts";
+import { launchdPlistPath, lastLedgerEntry, runChecks, worstStatus } from "./doctor.ts";
 import { DiskCache } from "./github/cache.ts";
 import { GitHubClient, ghToken } from "./github/client.ts";
 import { findPolicy, loadWatchlist, repoRoot } from "./policy/load.ts";
@@ -161,10 +163,46 @@ program
 
 program
   .command("doctor")
-  .description("health of every wired surface: token, rate limit, cache, queue age, segment, schedule")
-  .action(() => {
+  .description("health of every wired surface: token, node, policies, queue, schedule, segment, cache")
+  .action(async () => {
     const style = new Style();
-    process.stdout.write(`${style.say("doctor is not implemented yet — Sprint 7")}\n`);
+    const root = repoRoot();
+
+    let cclineResolvable = true;
+    try {
+      createRequire(import.meta.url).resolve("ccline-cli/segments");
+    } catch {
+      cclineResolvable = false;
+    }
+
+    const checks = runChecks({
+      root,
+      now: new Date(),
+      nodeVersion: process.version,
+      token: await ghToken(),
+      launchdInstalled: existsSync(launchdPlistPath()),
+      cclineResolvable,
+    });
+
+    process.stdout.write("\n");
+    for (const check of checks) {
+      const mark =
+        check.status === "pass" ? style.green("ok  ") : check.status === "warn" ? "warn" : "FAIL";
+      process.stdout.write(`  ${mark}  ${check.name.padEnd(16)} ${check.detail}\n`);
+    }
+
+    const last = lastLedgerEntry(root);
+    if (last !== undefined) {
+      process.stdout.write(
+        `\n${style.say(`last scan ${last.scannedAt.slice(0, 16).replace("T", " ")} queued ${last.queued}`)}\n`,
+      );
+    }
+
+    const worst = worstStatus(checks);
+    process.stdout.write(`${style.say(worst === "pass" ? style.green("all surfaces wired") : `${worst}s above`)}\n`);
+    // A warn is information, not an error: a fresh clone legitimately has no
+    // queue and no launchd job. Only a fail is a broken machine.
+    process.exitCode = worst === "fail" ? 1 : 0;
   });
 
 program.parse();

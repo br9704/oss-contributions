@@ -175,18 +175,17 @@ oss-contributions/
 
 > Update at every sprint close.
 
-**Current state:** Sprint 6 closed. The engine runs end to end and the queue is ambient: `ossq scan`
-→ 604 candidates → eight explainable signals → a diversified 10-entry queue across both lanes →
-`CANDIDATES.md` + `runs/queue.json` + ledger, rendered by `ossq queue` and by a ccline statusline
-segment (`ctx 70% left · Opus 5 · main · oss 10`). 176 tests green, `tsc --noEmit` clean.
-**Sprint 7 (weekly schedule + doctor) is next.** Aethereum MCP tools still not loaded —
+**Current state:** Sprint 7 closed. Everything is built and wired except the parts that are Bruno's
+to run: `ossq scan | queue | rules | doctor`, the weekly launchd plist + installer (authored,
+lints clean, **not installed**), and the ccline statusline segment. 189 tests green, `tsc --noEmit`
+clean. **Sprint 8 (live dry-run + tuning) is next.** Aethereum MCP tools still not loaded —
 `share_intent` and `declare_contract` are owed.
 
 Carry forward: Node's `--experimental-strip-types` rejects TypeScript parameter properties · a
-generated document must be a pure function of its input · **the `/rate_limit` endpoint lags badly —
-read the budget from `x-ratelimit-*` response headers** · `gh api <path> -f k=v` is a POST · the REST
-issues endpoint is PR-dominated, so paginate toward non-PR issues · repo-level signals make
-candidates tie, so the queue needs an explicit diversity cap · freshness measures from `createdAt`,
-never from first-seen · **the statusline path needs Node ≥ 22.18 (default type stripping), above this
-project's `engines` floor of 20** · `ccline-cli` is linked into `node_modules` ad hoc for
-verification; installing it properly is Sprint 10.
+generated document must be a pure function of its input · **read the rate budget from
+`x-ratelimit-*` response headers, not the lagging `/rate_limit` endpoint** · `gh api <path> -f k=v`
+is a POST · the REST issues endpoint is PR-dominated, so paginate toward non-PR issues · repo-level
+signals tie, so the queue needs a diversity cap · freshness measures from `createdAt` · **both the
+statusline and the launchd job execute TypeScript directly, so they need Node ≥ 22.18 — above the
+`engines` floor of 20, and `doctor` fails on it** · launchd gives a minimal PATH, so the plist sets
+one or `gh` is not found.

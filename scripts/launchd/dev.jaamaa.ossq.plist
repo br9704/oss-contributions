@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  Weekly OSS candidate scan.
+
+  Monday 09:00, Australia/Melbourne. launchd's StartCalendarInterval fires in
+  LOCAL time, so this needs no timezone field and follows daylight saving on
+  its own.
+
+  If the laptop is asleep at 09:00 Monday, launchd runs the job at the next
+  wake rather than skipping the week. The queue header always states the scan's
+  real timestamp, and both `ossq queue` and the statusline segment go grey past
+  eight days — so a late or missed run is visible rather than silently stale.
+
+  Installed by scripts/launchd/install.sh. That is Bruno's call, not the
+  agent's: see masterplan Sprint 10.
+-->
+<plist version="1.0">
+<dict>
+    <key>Label</key>
+    <string>dev.jaamaa.ossq</string>
+
+    <key>ProgramArguments</key>
+    <array>
+        <string>__NODE__</string>
+        <string>__REPO__/src/cli.ts</string>
+        <string>scan</string>
+        <string>--quiet</string>
+    </array>
+
+    <key>WorkingDirectory</key>
+    <string>__REPO__</string>
+
+    <key>StartCalendarInterval</key>
+    <dict>
+        <key>Weekday</key>
+        <integer>1</integer>
+        <key>Hour</key>
+        <integer>9</integer>
+        <key>Minute</key>
+        <integer>0</integer>
+    </dict>
+
+    <!-- Runs at next wake if the machine was asleep at the scheduled time. -->
+    <key>RunAtLoad</key>
+    <false/>
+
+    <key>StandardOutPath</key>
+    <string>__REPO__/runs/launchd.log</string>
+    <key>StandardErrorPath</key>
+    <string>__REPO__/runs/launchd.log</string>
+
+    <key>EnvironmentVariables</key>
+    <dict>
+        <!-- launchd gives a minimal PATH; gh and node must both be findable. -->
+        <key>PATH</key>
+        <string>/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin</string>
+    </dict>
+
+    <key>ProcessType</key>
+    <string>Background</string>
+
+    <key>LowPriorityIO</key>
+    <true/>
+</dict>
+</plist>
