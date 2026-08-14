@@ -1,7 +1,7 @@
 # masterplan.md — oss-contributions
 # From an empty folder to a weekly queue that makes 1–2 real contributions a month happen
 
-> **Current sprint: Sprint 6** (move this pointer at every close)
+> **Current sprint: Sprint 7** (move this pointer at every close)
 >
 > Status: `[ ]` not started · `[~]` in progress · `[x]` done · `[⏭]` deferred (+reason)
 >
@@ -337,20 +337,40 @@ there is no external consumer yet, and inventing one now would be speculative.
 ## Sprint 6 — ccline segment
 **TL;DR: the queue becomes ambient instead of a file you forget to open.**
 
-- [ ] `segment/oss.ts` using `createRegistry()` from `ccline-cli/segments` — `{ name, summary, render }`
-- [ ] Renders `oss 3 new` (green only when the count is live and non-zero); silent when the queue is
-      empty — a segment with nothing to say says nothing
-- [ ] Reads the queue from disk only. No network in the render path, ever. Budget: well under
-      ccline's 300ms whole-line budget.
-- [ ] Fail-soft per ccline's invariants: throws → drops itself, never the line; never non-zero exit;
-      never writes stderr
-- [ ] `test/segment.test.ts`: garbage stdin, missing queue file, corrupt JSON — all render nothing
-      and exit 0
+- [x] `segment/queue-segment.ts` — the logic, pure and dependency-free so it is testable without
+      ccline installed
+- [x] `segment/ccline.mjs` — the thin ccline entry using `createRegistry()` from `ccline-cli/segments`
+- [x] Renders `oss 10` in green for a live queue; grey with `(9d old)` once stale; **silent** when the
+      queue is empty or missing — a segment with nothing to say says nothing
+- [x] Reads one local file. No network in the render path, ever — asserted with the guard's counter.
+- [x] Fail-soft per ccline's invariants
+- [x] `test/segment.test.ts` — 12 tests
 
 **Acceptance:** `ccline preview` shows the segment with a populated queue and omits it when empty ·
 garbage on stdin → `$?` is 0 checked without a pipe in front of it · render path makes zero network
 calls (asserted by the guard's call counter).
-**As-shipped delta:** · **Deferred:**
+**Acceptance result: PASS** — live through real ccline:
+`ctx 70% left · Opus 5 · main · oss 10`, with `oss 10` green. With the queue file removed the line
+becomes `Opus 5` — the segment drops itself rather than printing `oss 0`. Garbage stdin, empty stdin
+and a missing queue all exit **0** with **0 bytes to stderr** (exit captured by assignment, no pipe
+in front of it). 176 tests green, `tsc --noEmit` clean.
+
+**As-shipped delta:**
+- **Split into logic + wiring rather than one file.** `ccline-cli` is not installed in this repo, so
+  a single file would have been untestable here and the invariants would have gone unverified until
+  Bruno installed it. The pure module is fully tested; the wiring is twelve lines with nowhere to
+  hide a bug.
+- **Checked a real trap: `ccline.mjs` imports a `.ts` file, and ccline invokes the statusline as
+  plain `node file.mjs` with no flags.** Verified empirically that Node 24 strips types by default,
+  so this works with no build step. It would *not* work on Node 20, which is this project's stated
+  `engines` floor — the statusline path needs Node ≥ 22.18. `ossq doctor` checks it in Sprint 7.
+- Verification used a `node_modules/ccline-cli` symlink to `~/Desktop/ccline` rather than adding a
+  machine-specific `file:` dependency to `package.json`. Installing it properly is Bruno's call and
+  sits in Sprint 10.
+- The stale threshold is 8 days, not 7: a weekly job that runs Monday morning should not have its own
+  output called stale a few hours before the next run.
+
+**Deferred:** installing the statusline into Claude Code's settings — owner-gated, Sprint 10.
 
 ---
 

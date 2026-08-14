@@ -175,16 +175,18 @@ oss-contributions/
 
 > Update at every sprint close.
 
-**Current state:** Sprint 5 closed. The engine runs end to end: `ossq scan` → 604 candidates →
-scored on eight explainable signals → a diversified 10-entry queue across both lanes → `CANDIDATES.md`
-+ `runs/queue.json` + `runs/ledger.jsonl`, with `ossq queue` rendering it in the inherited terminal
-language. 164 tests green, `tsc --noEmit` clean; piped and `NO_COLOR` output carry zero ANSI.
-**Sprint 6 (ccline segment) is next.** Aethereum MCP tools still not loaded — `share_intent` and
-`declare_contract` (policy schema, `Candidate`, queue format) are owed.
+**Current state:** Sprint 6 closed. The engine runs end to end and the queue is ambient: `ossq scan`
+→ 604 candidates → eight explainable signals → a diversified 10-entry queue across both lanes →
+`CANDIDATES.md` + `runs/queue.json` + ledger, rendered by `ossq queue` and by a ccline statusline
+segment (`ctx 70% left · Opus 5 · main · oss 10`). 176 tests green, `tsc --noEmit` clean.
+**Sprint 7 (weekly schedule + doctor) is next.** Aethereum MCP tools still not loaded —
+`share_intent` and `declare_contract` are owed.
 
 Carry forward: Node's `--experimental-strip-types` rejects TypeScript parameter properties · a
 generated document must be a pure function of its input · **the `/rate_limit` endpoint lags badly —
 read the budget from `x-ratelimit-*` response headers** · `gh api <path> -f k=v` is a POST · the REST
-issues endpoint is PR-dominated, so paginate toward non-PR issues · **repo-level signals make
-candidates tie within a repo, so the queue needs an explicit diversity cap or it collapses onto one
-repo** · freshness must measure from `createdAt`, never from first-seen.
+issues endpoint is PR-dominated, so paginate toward non-PR issues · repo-level signals make
+candidates tie, so the queue needs an explicit diversity cap · freshness measures from `createdAt`,
+never from first-seen · **the statusline path needs Node ≥ 22.18 (default type stripping), above this
+project's `engines` floor of 20** · `ccline-cli` is linked into `node_modules` ad hoc for
+verification; installing it properly is Sprint 10.
