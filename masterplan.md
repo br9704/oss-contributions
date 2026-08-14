@@ -534,12 +534,24 @@ candidate with its reasoning.
 - [ ] Join the MCP Contributor Discord, say hello in `#inspector-dev`. **Staged:** invite link and
       the CONTRIBUTING quote that makes it the highest-value move on the list.
 - [ ] Attend a community call (meet.modelcontextprotocol.io)
-- [ ] Pick the first candidate; follow that repo's rules exactly. **Staged:** recommendation is
+- [x] Pick the first candidate; follow that repo's rules exactly. **Done** — picked
+      `modelcontextprotocol/typescript-sdk#2619`. Their CONTRIBUTING exempts straightforward bug fixes
+      with tests from the issue-first step, and the issue is unassigned with zero comments, so **no
+      comment was required and none was posted.** Recommendation was:
       `modelcontextprotocol/typescript-sdk#2619` — protocol work, `v2`, 0 comments, reproduction
       described, in the one Tier-1 repo with a real merged-PR lane, and it qualifies for their
       "straightforward bug fix with tests" exemption from issue-first.
-- [ ] Reproduce → failing test → fix → full suite → PR in his voice. **Staged:** `CHECKLIST.md` and
-      `templates/`.
+- [~] Reproduce → failing test → fix → full suite → **PR: Bruno submits.** The engineering half is
+      **done**, which is what "agent pairs, human submits" meant. In `drafts/mcp-sdk-2619/`:
+      `fix.patch` (6 files, +225) and `PR.md` (apply/submit commands + the PR body).
+      Reproduced from source · 9 tests written failing first, then passing · `packages/client`
+      **794 passing, up from 785, no regressions** · `tsc --noEmit` clean · lint clean after the
+      project's own `lint:fix` · the 3 build-dependent test files that fail were **verified to fail
+      identically on a clean checkout**, so they are environmental.
+      The fix follows the codebase's own `authSeam.ts` provenance idiom rather than sniffing error
+      types — that file states the rule explicitly, and a type check would also catch a genuine
+      network failure that threw a `SyntaxError`.
+      **Submitting the PR is Bruno's**, and `src/guard.ts` makes this tool incapable of it.
 - [⏭] Aethereum: `share_intent` / `declare_contract` / `record_verification` for Sprints 0–9.
       **Genuinely not executable from this session** — re-checked at close: the MCP tools are absent,
       and `.claude/settings.json` lists `aethereum` under `enabledMcpjsonServers`, so they load on the
