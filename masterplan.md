@@ -516,21 +516,38 @@ by the first real contribution, not pre-seeded with an empty table.
 **TL;DR: everything that needs Bruno personally. The agent prepares; it does not act.**
 
 Nothing here is done by the agent. Each item is staged so Bruno's step is one action.
+**`HANDOFF.md` holds the staged version of everything below** — commands, links, and the first
+candidate with its reasoning.
 
-- [ ] Install the launchd job (`scripts/launchd/install.sh`) — first weekly run
-- [ ] Decide: does this repo ever go public? (framing risk during the backlash — see CLAUDE.md)
-- [ ] Join the MCP Contributor Discord, say hello in `#inspector-dev` — the actual door into the
-      inspector lane, and the path toward maintainership
+- [ ] Install the launchd job — `./scripts/launchd/install.sh` (dry-run first). **Staged:** installer
+      written, idempotent, lints the rendered plist, refuses a too-old Node; `ossq doctor` reports it.
+- [ ] Wire the statusline into Claude Code settings. **Staged:** `segment/ccline.mjs` verified live
+      against real ccline; the exact settings JSON is in `HANDOFF.md`.
+- [ ] Decide: does this repo ever go public? **Staged:** both sides of the argument written out; repo
+      is `git init` with no remote, so nothing has leaked either way.
+- [ ] Join the MCP Contributor Discord, say hello in `#inspector-dev`. **Staged:** invite link and
+      the CONTRIBUTING quote that makes it the highest-value move on the list.
 - [ ] Attend a community call (meet.modelcontextprotocol.io)
-- [ ] Pick the first candidate from the queue; comment / request assignment per that repo's rules
-- [ ] Reproduce → failing test → fix → full suite → PR in his voice (agent pairs, human submits)
-- [ ] Aethereum `ask_human` gates: any spend, any publish, any public naming
+- [ ] Pick the first candidate; follow that repo's rules exactly. **Staged:** recommendation is
+      `modelcontextprotocol/typescript-sdk#2619` — protocol work, `v2`, 0 comments, reproduction
+      described, in the one Tier-1 repo with a real merged-PR lane, and it qualifies for their
+      "straightforward bug fix with tests" exemption from issue-first.
+- [ ] Reproduce → failing test → fix → full suite → PR in his voice. **Staged:** `CHECKLIST.md` and
+      `templates/`.
+- [ ] Aethereum: `share_intent` / `declare_contract` / `record_verification` for Sprints 0–9, owed
+      because the MCP tools never loaded in any session of this build. **Staged:** every sprint's
+      As-shipped delta holds what those calls would have carried; evidence is committed under `runs/`.
 - [ ] Adjacent, from the brief: the Aethereum MCP contract-negotiation architecture writeup; an
-      **Engineering** section in the Sentinel / Poke AI / Aethereum READMEs covering the AI
-      architecture rather than the product pitch
+      **Engineering** section in the Sentinel / Poke AI / Aethereum READMEs. **Not started** — both
+      are writing tasks about *other* repos, and half-doing them from here would have been worse than
+      leaving them clean.
 
 **Acceptance:** owner-gated — closes when Bruno says it closes.
-**As-shipped delta:** · **Deferred:**
+**As-shipped delta:** Sprint 10 is staged, not executed, and that is the correct outcome. Two of its
+items — commenting on an issue and opening a PR — are things `src/guard.ts` makes this tool
+physically incapable of doing, which is the design working rather than a gap in it. `HANDOFF.md`
+was added so the handover is one page rather than an archaeology exercise across the masterplan.
+**Deferred:** everything above, to Bruno, by directive.
 
 ---
 
