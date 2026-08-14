@@ -15,7 +15,11 @@ import { GitHubClient, ghToken } from "./github/client.ts";
 import { findPolicy, loadWatchlist, repoRoot } from "./policy/load.ts";
 import { renderPlaybook, renderRepoRules } from "./policy/playbook.ts";
 import { isStale } from "./policy/schema.ts";
+import { renderTerminal } from "./report/terminal.ts";
 import { Style } from "./report/style.ts";
+import { appendLedger, loadQueue, queueAgeHours, saveQueue } from "./queue/store.ts";
+import { renderQueue } from "./queue/write.ts";
+import { rank } from "./score/index.ts";
 import { writeRunArtifact } from "./scan/artifact.ts";
 import { scan } from "./scan/scan.ts";
 import { loadState, saveState, statePath } from "./scan/state.ts";
@@ -59,28 +63,61 @@ program
     saveState(statePath(root), state);
     writeRunArtifact(root, result);
 
-    process.stdout.write("\n");
-    say(`${style.green(String(result.candidates.length))} candidates from ${result.perRepo.length} repos`);
-    say(`linked-PR resolved  ${result.linkedPRChecked} · ${result.contested} contested dropped`);
-    if (result.duplicates > 0) say(`duplicates collapsed ${result.duplicates}`);
-    say(`requests            ${result.requests.core} core · ${result.requests.search} search`);
+    const now = new Date();
+    const queue = rank({ candidates: result.candidates, watchlist, now });
+    const meta = {
+      scannedAt: result.startedAt,
+      consideredCount: queue.consideredCount,
+      repoCount: result.perRepo.length,
+      drift: result.drift.map((d) => ({ repo: d.repo })),
+      stalePolicies: result.stalePolicies,
+    };
 
-    for (const d of result.drift) {
-      say(`⚠️  ${d.repo} CONTRIBUTING changed since the last scan — re-verify its policy`);
-    }
-    if (result.stalePolicies.length > 0) {
-      say(`⚠️  policies past their re-verify window: ${result.stalePolicies.join(", ")}`);
-    }
+    writeFileSync(resolve(root, BRAND.queueFile), renderQueue(queue, meta), "utf8");
+    saveQueue(root, { meta, queue });
+    appendLedger(root, {
+      scannedAt: result.startedAt,
+      considered: queue.consideredCount,
+      queued: queue.prLane.length + queue.issueLane.length,
+      prLane: queue.prLane.length,
+      issueLane: queue.issueLane.length,
+      contested: result.contested,
+      requests: result.requests.core + result.requests.search,
+    });
 
-    say(`queue rendering lands in Sprint 5 — raw run written to runs/`);
+    if (opts.quiet !== true) {
+      process.stdout.write(renderTerminal(queue, { ...meta, queueAgeHours: 0 }, style));
+      say(`linked-PR resolved  ${result.linkedPRChecked} · ${result.contested} contested dropped`);
+      if (result.duplicates > 0) say(`duplicates collapsed ${result.duplicates}`);
+      say(`requests            ${result.requests.core} core · ${result.requests.search} search`);
+      say(`wrote ${BRAND.queueFile}`);
+    }
   });
 
 program
   .command("queue")
   .description(`render the current ${BRAND.queueFile}`)
-  .action(() => {
+  .option("--json", "emit the stored queue as JSON")
+  .action((opts: { json?: boolean }) => {
     const style = new Style();
-    process.stdout.write(`${style.say("queue is not implemented yet — Sprint 5")}\n`);
+    const root = repoRoot();
+    const stored = loadQueue(root);
+
+    if (stored === undefined) {
+      process.stderr.write(`${style.say(`no queue yet — run \`${BRAND.name} scan\``)}\n`);
+      process.exitCode = 1;
+      return;
+    }
+
+    if (opts.json === true) {
+      process.stdout.write(`${JSON.stringify(stored, null, 2)}\n`);
+      return;
+    }
+
+    const age = queueAgeHours(stored, new Date());
+    process.stdout.write(
+      renderTerminal(stored.queue, { ...stored.meta, queueAgeHours: age }, style),
+    );
   });
 
 program

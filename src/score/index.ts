@@ -48,12 +48,55 @@ export interface RankOptions {
   readonly cap?: number;
   /** Minimum slots reserved for the issue lane, so it cannot be crowded out. */
   readonly issueLaneFloor?: number;
+  /** Most entries any single repo may occupy in a lane. */
+  readonly perRepoCap?: number;
+}
+
+/**
+ * Takes the best `cap` entries, letting no single repo occupy more than
+ * `perRepoCap` of them.
+ *
+ * Without this the queue collapses onto one repo: signals are largely
+ * repo-level, so every candidate in the strongest repo ties, and alphabetical
+ * tie-breaking hands it every slot. The first real run produced a PR lane that
+ * was 7 of 7 from `modelcontextprotocol/servers`. A queue offering one repo is
+ * not a queue — the point is a choice across the ecosystem.
+ */
+export function diversify(
+  sorted: readonly ScoredCandidate[],
+  cap: number,
+  perRepoCap: number,
+): ScoredCandidate[] {
+  const taken: ScoredCandidate[] = [];
+  const perRepo = new Map<string, number>();
+  const overflow: ScoredCandidate[] = [];
+
+  for (const scored of sorted) {
+    if (taken.length >= cap) break;
+    const used = perRepo.get(scored.candidate.repo) ?? 0;
+    if (used >= perRepoCap) {
+      overflow.push(scored);
+      continue;
+    }
+    perRepo.set(scored.candidate.repo, used + 1);
+    taken.push(scored);
+  }
+
+  // If diversity could not fill the lane — few repos have candidates — fall back
+  // to the best remaining rather than returning a short queue.
+  for (const scored of overflow) {
+    if (taken.length >= cap) break;
+    taken.push(scored);
+  }
+
+  return taken;
 }
 
 export function rank(opts: RankOptions): RankedQueue {
   const { candidates, watchlist, now } = opts;
   const cap = opts.cap ?? 10;
   const issueLaneFloor = opts.issueLaneFloor ?? 3;
+  const perRepoCap = opts.perRepoCap ?? 2;
 
   const byRepo = new Map<string, Candidate[]>();
   for (const c of candidates) {
@@ -83,9 +126,9 @@ export function rank(opts: RankOptions): RankedQueue {
   const issueSlots = Math.min(issueLaneFloor, issuePool.length);
   const prSlots = Math.max(0, cap - issueSlots);
 
-  const prLane = prPool.slice(0, prSlots);
+  const prLane = diversify(prPool, prSlots, perRepoCap);
   // Any slots the PR lane could not fill go back to the issue lane.
-  const issueLane = issuePool.slice(0, Math.max(issueSlots, cap - prLane.length));
+  const issueLane = diversify(issuePool, Math.max(issueSlots, cap - prLane.length), perRepoCap);
 
   return { prLane, issueLane, consideredCount: scored.length, cap };
 }

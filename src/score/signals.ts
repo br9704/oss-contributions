@@ -110,19 +110,41 @@ export function laneFit(_candidate: Candidate, ctx: ScoreContext): Signal {
   };
 }
 
-/** Fresh to the queue, not fresh to GitHub — an issue that has sat for a month is not an opening. */
+/**
+ * Freshness, measured from when the issue was **opened**.
+ *
+ * An earlier version scored from `max(firstSeenAt, createdAt)`, reasoning that
+ * "fresh" should mean fresh to the queue. On the first run that made every
+ * issue look new — the live run cheerfully described an issue opened in March
+ * as "surfaced within the last week", which is exactly the kind of confident
+ * wrongness that would send Bruno at a five-month-old ticket thinking it was
+ * hot. Age is age. `firstSeenAt` earns its keep as a separate note below.
+ */
 export function freshness(candidate: Candidate, ctx: ScoreContext): Signal {
-  const seen = Date.parse(candidate.firstSeenAt);
   const created = Date.parse(candidate.createdAt);
-  const reference = Number.isFinite(seen) ? Math.max(seen, created) : created;
-  const days = (ctx.now.getTime() - reference) / 86_400_000;
-
-  if (days <= 7) return { name: "fresh", points: WEIGHTS.freshness, why: "surfaced within the last week" };
-  if (days <= 30) {
-    const decayed = Math.round(WEIGHTS.freshness * (1 - (days - 7) / 23));
-    return { name: "fresh", points: decayed, why: `${Math.round(days)} days old — still live` };
+  if (!Number.isFinite(created)) {
+    return { name: "fresh", points: 0, why: "no reliable open date" };
   }
-  return { name: "fresh", points: 0, why: `${Math.round(days)} days old — if nobody has taken it, ask why` };
+  const days = (ctx.now.getTime() - created) / 86_400_000;
+
+  // Newly surfaced but long open: worth saying, because it changes how you read
+  // the silence around it.
+  const seen = Date.parse(candidate.firstSeenAt);
+  const newToQueue = Number.isFinite(seen) && (ctx.now.getTime() - seen) / 86_400_000 <= 7;
+  const suffix = newToQueue && days > 30 ? " (new to this queue, but not new)" : "";
+
+  if (days <= 7) {
+    return { name: "fresh", points: WEIGHTS.freshness, why: `opened ${Math.max(1, Math.round(days))} days ago` };
+  }
+  if (days <= 60) {
+    const decayed = Math.round(WEIGHTS.freshness * (1 - (days - 7) / 53));
+    return { name: "fresh", points: decayed, why: `${Math.round(days)} days old — still live${suffix}` };
+  }
+  return {
+    name: "fresh",
+    points: 0,
+    why: `${Math.round(days)} days old — if nobody has taken it, find out why before starting${suffix}`,
+  };
 }
 
 /** Quiet issues are uncontested issues. */

@@ -87,17 +87,33 @@ describe("lane fit — the scoring consequence of the brief's correction", () =>
 });
 
 describe("freshness", () => {
-  it("is full for something surfaced this week", () => {
-    expect(freshness(candidate({ firstSeenAt: "2026-08-12T00:00:00Z" }), ctx(sdk)).points).toBe(WEIGHTS.freshness);
+  it("is full for a recently opened issue", () => {
+    expect(freshness(candidate({ createdAt: "2026-08-12T00:00:00Z" }), ctx(sdk)).points).toBe(WEIGHTS.freshness);
   });
 
-  it("decays and reaches zero past a month", () => {
-    const mid = freshness(candidate({ firstSeenAt: "2026-07-28T00:00:00Z", createdAt: "2026-07-28T00:00:00Z" }), ctx(sdk));
-    const old = freshness(candidate({ firstSeenAt: "2026-05-01T00:00:00Z", createdAt: "2026-05-01T00:00:00Z" }), ctx(sdk));
+  it("decays and reaches zero for an old issue", () => {
+    const mid = freshness(candidate({ createdAt: "2026-07-20T00:00:00Z" }), ctx(sdk));
+    const old = freshness(candidate({ createdAt: "2026-03-11T00:00:00Z" }), ctx(sdk));
     expect(mid.points).toBeGreaterThan(0);
     expect(mid.points).toBeLessThan(WEIGHTS.freshness);
     expect(old.points).toBe(0);
-    expect(old.why).toContain("ask why");
+    expect(old.why).toContain("find out why");
+  });
+
+  // The bug the first live run exposed: an issue opened in March was scored as
+  // "surfaced within the last week" because firstSeenAt is today on run one.
+  it("does not call a months-old issue fresh just because the queue is new", () => {
+    const s = freshness(
+      candidate({ createdAt: "2026-03-11T00:00:00Z", firstSeenAt: "2026-08-14T00:00:00Z" }),
+      ctx(sdk),
+    );
+    expect(s.points).toBe(0);
+    expect(s.why).toContain("156 days old");
+    expect(s.why).toContain("new to this queue, but not new");
+  });
+
+  it("handles an unparseable date without inventing a score", () => {
+    expect(freshness(candidate({ createdAt: "not a date" }), ctx(sdk)).points).toBe(0);
   });
 });
 

@@ -1,7 +1,7 @@
 # masterplan.md — oss-contributions
 # From an empty folder to a weekly queue that makes 1–2 real contributions a month happen
 
-> **Current sprint: Sprint 5** (move this pointer at every close)
+> **Current sprint: Sprint 6** (move this pointer at every close)
 >
 > Status: `[ ]` not started · `[~]` in progress · `[x]` done · `[⏭]` deferred (+reason)
 >
@@ -290,20 +290,47 @@ the stronger contest signal and a second correlated signal would double-count.
 ## Sprint 5 — Queue output
 **TL;DR: `CANDIDATES.md` is the deliverable; the terminal render is how it's read.**
 
-- [ ] `src/queue/write.ts` → `CANDIDATES.md`: per candidate — link, repo, lane, score + why,
-      **that repo's rules verbatim from the policy data** (issue-first? assignment-gated? claiming
-      comments forbidden? disclosure required? version label?), and the next physical action
-- [ ] Two sections, never merged: **PR lane** and **Issue / prompt-submission lane**
-- [ ] A standing header: the agent found these; Bruno picks; the agent does not comment or open PRs
-- [ ] `src/report/terminal.ts` — inherited language: monochrome + green for live values, `>` machine
-      speech, box-drawing, meters. Staging off for non-TTY / `NO_COLOR` / `CI`.
-- [ ] `ossq queue` renders the current `CANDIDATES.md`; `--json` for machine use
-- [ ] Run history: `runs/` retained, plus a one-line-per-run ledger
+- [x] `src/queue/write.ts` → `CANDIDATES.md`: per candidate — link, repo, lane, score + the reason
+      for every point, **that repo's rules from the policy data**, its auto-close triggers, and the
+      next physical action derived from `prPolicy`
+- [x] Two sections, never merged: **PR lane** and **Issue / prompt-submission lane**
+- [x] Standing header: the tool found these and acted on none of them, with the guard named
+- [x] `src/report/terminal.ts` — inherited language, plus a per-row warning showing the one rule that
+      would get that candidate closed if ignored
+- [x] `ossq queue` renders the stored queue; `--json` emits it
+- [x] `src/queue/store.ts` — `runs/queue.json` for `queue` and the segment, plus `runs/ledger.jsonl`,
+      one appended line per scan
+- [x] `test/queue.test.ts` — 22 tests
 
 **Acceptance:** `CANDIDATES.md` written with both lanes populated from a real scan · `ossq queue |
 cat` and `NO_COLOR=1 ossq queue` emit zero ANSI and zero staging · every candidate shows its repo's
 rules · `--json` validates against the candidate schema.
-**As-shipped delta:** · **Deferred:**
+**Acceptance result: PASS** — real scan of 604 candidates produced a 10-entry queue across both
+lanes and 6 repos; piped and `NO_COLOR=1` runs both emit **0 ANSI sequences**; every entry carries
+its repo's rules, source link and verification date. 164 tests green, `tsc --noEmit` clean.
+
+**As-shipped delta:**
+- **The first live queue was 7 of 7 from one repo.** Signals are largely repo-level, so every
+  candidate in the strongest repo tied on score and alphabetical tie-breaking handed
+  `modelcontextprotocol/servers` the entire PR lane. Added `diversify()` with a per-repo cap of 2,
+  falling back to overflow rather than returning a short queue. The lane now spans five repos. A
+  queue that offers one repo is not a queue.
+- **Freshness was confidently wrong, and the live output is what exposed it.** It scored from
+  `max(firstSeenAt, createdAt)` on the theory that "fresh" meant fresh to the queue — so on the
+  first run it described an issue opened on **2026-03-11** as *"surfaced within the last week"*.
+  That is exactly the kind of assured wrongness that sends someone at a five-month-old ticket
+  thinking it is hot. Freshness now measures from `createdAt` only, the decay window widened from 30
+  to 60 days, and `firstSeenAt` earns its keep as a separate note — *"new to this queue, but not
+  new"* — which is genuinely useful information about an old, quiet issue.
+- `nextAction()` is derived from `prPolicy` rather than written per repo, so the instruction cannot
+  contradict the policy data: maintainers-only says "do not send a diff, send the prompt",
+  `claimComments: forbidden` says "do NOT comment to claim it".
+- The terminal row shows one warning per candidate — the single rule that would get it closed
+  (`no claiming comments`, `disclosure required`, `issue only — no PR`, `needs assignment`,
+  `CLA required`). It is the highest-value thing that fits in a row.
+
+**Deferred:** `--json` emits the stored queue rather than validating against a published schema —
+there is no external consumer yet, and inventing one now would be speculative.
 
 ---
 
