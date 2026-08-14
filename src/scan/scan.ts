@@ -77,7 +77,7 @@ async function fetchRepoIssues(
   perPage: number,
   maxPages: number,
   targetIssues: number,
-): Promise<{ issues: RawIssue[]; degraded: boolean; pages: number }> {
+): Promise<{ issues: RawIssue[]; degraded: boolean; pages: number; error?: string }> {
   try {
     const collected: RawIssue[] = [];
     let url: string | undefined = `repos/${policy.repo}/issues?state=open&sort=created&direction=desc&per_page=${perPage}`;
@@ -94,12 +94,25 @@ async function fetchRepoIssues(
     }
 
     return { issues: collected, degraded: false, pages };
-  } catch {
+  } catch (restError) {
     // The zero-auth fallback. It carries no labels, no assignee and no comment
-    // count, so everything it returns is a degraded candidate — better than an
-    // empty queue when there is no token, and clearly marked as such.
+    // count, so everything it returns is a degraded candidate.
+    //
+    // As of 2026-08-14 GitHub returns 406 for issues.atom, so in practice this
+    // path now yields nothing — see src/github/atom.ts. It reports the reason
+    // rather than returning an empty list, because a repo that silently
+    // produces zero candidates looks identical to a repo with no open issues.
+    const restMessage = (restError as Error).message;
     try {
-      const entries = await fetchIssuesAtom(policy.repo);
+      const { entries, error } = await fetchIssuesAtom(policy.repo);
+      if (entries.length === 0) {
+        return {
+          issues: [],
+          degraded: true,
+          pages: 0,
+          error: `REST failed (${restMessage.slice(0, 80)}); ${error ?? "atom returned nothing"}`,
+        };
+      }
       const issues: RawIssue[] = entries.map((e) => ({
         number: e.number,
         title: e.title,
@@ -113,8 +126,13 @@ async function fetchRepoIssues(
         assignee: null,
       }));
       return { issues, degraded: true, pages: 1 };
-    } catch {
-      return { issues: [], degraded: true, pages: 0 };
+    } catch (atomError) {
+      return {
+        issues: [],
+        degraded: true,
+        pages: 0,
+        error: `REST failed (${restMessage.slice(0, 80)}); atom failed (${(atomError as Error).message.slice(0, 80)})`,
+      };
     }
   }
 }
@@ -194,7 +212,7 @@ export async function scan(opts: ScanOptions): Promise<ScanResult> {
   const perRepo: RepoScan[] = [];
 
   for (const policy of watchlist.repos) {
-    const { issues, degraded, pages } = await fetchRepoIssues(
+    const { issues, degraded, pages, error } = await fetchRepoIssues(
       client,
       policy,
       perPage,
@@ -217,11 +235,21 @@ export async function scan(opts: ScanOptions): Promise<ScanResult> {
       }
     }
 
-    perRepo.push({ repo: policy.repo, fetched: issues.length, kept, exclusions, degraded, pages });
+    perRepo.push({
+      repo: policy.repo,
+      fetched: issues.length,
+      kept,
+      exclusions,
+      degraded,
+      pages,
+      ...(error !== undefined ? { error } : {}),
+    });
     const prs = issues.filter((i) => i.pull_request !== undefined).length;
     progress(
-      `${policy.repo.padEnd(46)} ${String(kept).padStart(3)} kept / ${String(issues.length - prs).padStart(3)} issues` +
-        ` (${prs} PRs skipped, ${pages}p)${degraded ? " atom fallback" : ""}`,
+      error !== undefined
+        ? `${policy.repo.padEnd(46)} FAILED — ${error}`
+        : `${policy.repo.padEnd(46)} ${String(kept).padStart(3)} kept / ${String(issues.length - prs).padStart(3)} issues` +
+          ` (${prs} PRs skipped, ${pages}p)${degraded ? " atom fallback" : ""}`,
     );
   }
 

@@ -55,7 +55,34 @@ export const WEIGHTS = {
   gateOpen: 10,
 } as const;
 
-const MCP_HINTS = ["mcp", "protocol", "transport", "stdio", "sse", "tool", "resource", "prompt", "roots"];
+/**
+ * Protocol vocabulary specific enough to mean something.
+ *
+ * The first version included "tool", "prompt" and "resource" — words that appear
+ * in nearly every issue in an MCP repo, so the strongest signal in the system
+ * fired almost universally and stopped discriminating. These are terms that only
+ * show up when the issue is genuinely about the wire protocol.
+ */
+const MCP_HINTS = [
+  "mcp",
+  "stdio",
+  "streamable http",
+  "transport",
+  "server/discover",
+  "tools/list",
+  "tools/call",
+  "resources/read",
+  "prompts/get",
+  "jsonrpc",
+  "json-rpc",
+  "protocol version",
+  "protocolversion",
+  "_meta",
+  "roots",
+  "sampling",
+  "elicitation",
+  "initialize",
+];
 
 /** TS/React/MCP is where Bruno is strongest and most credible. */
 export function stackMatch(candidate: Candidate, ctx: ScoreContext): Signal {
@@ -89,6 +116,15 @@ export function stackMatch(candidate: Candidate, ctx: ScoreContext): Signal {
  * credits the issue author on the resulting fix, which `vercel/ai` does
  * explicitly. There, an issue is a real, linkable contribution and the two are
  * level. This is the scoring consequence of the finding that reshaped the brief.
+ */
+/*
+ * Measured on the live pool: 91% of candidates receive the full 25 here, because
+ * ten of twelve repos have a PR lane. Within the PR lane it is therefore a
+ * constant offset and does no ranking work — which is fine and deliberate. It
+ * is kept because the two lanes are printed side by side with their scores, and
+ * without it a PR-lane and an issue-lane number would not be comparable. Inside
+ * the issue lane it still discriminates: credited (vercel/ai) 25 vs uncredited
+ * (inspector) 13.
  */
 export function laneFit(_candidate: Candidate, ctx: ScoreContext): Signal {
   const { policy } = ctx;
@@ -153,13 +189,27 @@ export function uncontested(candidate: Candidate, _ctx: ScoreContext): Signal {
     // Contested candidates are dropped in the scan; this is belt and braces.
     return { name: "quiet", points: -WEIGHTS.uncontested, why: "an open PR already references it" };
   }
-  if (candidate.comments >= 5) {
-    return { name: "quiet", points: 0, why: `${candidate.comments} comments — busy, likely already claimed` };
+  // Thresholds tightened after measuring the live pool: `comments < 3` awarded
+  // full marks to 81% of 603 candidates, which is not a signal, it is a
+  // constant. Silence is only informative when it is actual silence.
+  if (candidate.comments === 0) {
+    return { name: "quiet", points: WEIGHTS.uncontested, why: "no comments at all — untouched" };
   }
-  if (candidate.comments < 3) {
-    return { name: "quiet", points: WEIGHTS.uncontested, why: `${candidate.comments} comments — nobody has claimed it` };
+  if (candidate.comments <= 2) {
+    return {
+      name: "quiet",
+      points: Math.round(WEIGHTS.uncontested * 0.6),
+      why: `${candidate.comments} comments — quiet`,
+    };
   }
-  return { name: "quiet", points: Math.round(WEIGHTS.uncontested * 0.5), why: `${candidate.comments} comments` };
+  if (candidate.comments <= 5) {
+    return {
+      name: "quiet",
+      points: Math.round(WEIGHTS.uncontested * 0.25),
+      why: `${candidate.comments} comments — some discussion already`,
+    };
+  }
+  return { name: "quiet", points: 0, why: `${candidate.comments} comments — busy, likely already claimed` };
 }
 
 /**

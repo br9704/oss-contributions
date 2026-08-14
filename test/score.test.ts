@@ -56,6 +56,13 @@ describe("stack match", () => {
     expect(s.why).toContain("MCP protocol");
   });
 
+  // Tightened in Sprint 8: "tool", "prompt" and "resource" appear in nearly
+  // every issue in an MCP repo, so the strongest signal fired almost universally.
+  it("no longer treats generic vocabulary as protocol work", () => {
+    const s = stackMatch(candidate({ title: "Log exceptions in tool calls", bodyExcerpt: "" }), ctx(sdk));
+    expect(s.points).toBeLessThan(WEIGHTS.stackMatch);
+  });
+
   it("still rewards a TypeScript repo without MCP wording", () => {
     const s = stackMatch(candidate({ title: "button misaligned" }), ctx(vercel));
     expect(s.points).toBeGreaterThan(0);
@@ -118,8 +125,19 @@ describe("freshness", () => {
 });
 
 describe("contest signal", () => {
-  it("rewards a quiet issue", () => {
-    expect(uncontested(candidate({ comments: 1 }), ctx(sdk)).points).toBe(WEIGHTS.uncontested);
+  it("rewards actual silence fully", () => {
+    expect(uncontested(candidate({ comments: 0 }), ctx(sdk)).points).toBe(WEIGHTS.uncontested);
+  });
+
+  // Tightened in Sprint 8: `comments < 3` gave full marks to 81% of the live
+  // pool, which makes it a constant rather than a signal.
+  it("discounts an issue that already has replies", () => {
+    const quiet = uncontested(candidate({ comments: 0 }), ctx(sdk)).points;
+    const some = uncontested(candidate({ comments: 2 }), ctx(sdk)).points;
+    const more = uncontested(candidate({ comments: 4 }), ctx(sdk)).points;
+    expect(some).toBeLessThan(quiet);
+    expect(more).toBeLessThan(some);
+    expect(more).toBeGreaterThan(0);
   });
 
   it("gives nothing to a busy one", () => {

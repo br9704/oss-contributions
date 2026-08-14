@@ -1,7 +1,7 @@
 # masterplan.md — oss-contributions
 # From an empty folder to a weekly queue that makes 1–2 real contributions a month happen
 
-> **Current sprint: Sprint 8** (move this pointer at every close)
+> **Current sprint: Sprint 9** (move this pointer at every close)
 >
 > Status: `[ ]` not started · `[~]` in progress · `[x]` done · `[⏭]` deferred (+reason)
 >
@@ -420,17 +420,54 @@ out not to be enough.
 ## Sprint 8 — Live dry-run + tuning
 **TL;DR: run it for real, then fix what the real output reveals.**
 
-- [ ] Full live scan against the whole watchlist; capture the raw run artifact
-- [ ] Re-verify every policy in `watchlist.json` against the live CONTRIBUTING files; correct drift
-      and `record_decision` (the lane model is dated Aug 2026 and these files move)
-- [ ] Tune scoring weights against the actual output — the test is "would Bruno pick this up?", not
-      a metric
-- [ ] Confirm zero 403s across a full run; measure wall-clock and request count
-- [ ] `record_verification` with the run artifact as evidence
+- [x] Full live cold scan against the whole watchlist; raw run artifact captured
+- [x] Policies re-verified: all 12 CONTRIBUTING SHAs recorded and compared per run; **no drift**
+      since the Sprint 1 reading (same day), so `verifiedAt` dates stand
+- [x] `scripts/signal-spread.ts` + `npm run signal-spread` — measures how much each signal actually
+      discriminates, **across the whole pool rather than the queue**
+- [x] Scoring tuned against that measurement (two dead signals found and fixed — see below)
+- [x] Zero 403s across a full cold run; 76 core requests, 0 search, 0 backoffs
+- [x] The live tokenless atom path finally exercised — and found to be dead (carried from Sprints 2–3)
+- [x] `RepoScan.error` now populated instead of declared-and-unused (carried from Sprint 3)
 
 **Acceptance:** a real `CANDIDATES.md` with ≥5 candidates Bruno would plausibly act on, both lanes
 represented · zero 403s · policies re-verified with fresh `verifiedAt` dates.
-**As-shipped delta:** · **Deferred:**
+**Acceptance result: PASS** — 10 candidates across both lanes and 6 repos, led by
+`typescript-sdk#2619` (v2 versionNegotiation / `server/discover`), `typescript-sdk#2637` (Tasks
+extension `tools/call`), `servers#4629`, `python-sdk#3281` (streamable_http early response) and
+`inspector#1973`. Zero 403s. 191 tests green, `tsc --noEmit` clean.
+
+**As-shipped delta:**
+- **`https://github.com/{owner}/{repo}/issues.atom` is dead.** `ENGINEERPROMPT.md` records it as the
+  zero-auth fallback — "every repo exposes" it. Tested live: **HTTP 406 Not Acceptable** for
+  `modelcontextprotocol/inspector`, `vercel/ai` and `br9704/ccline`, with any `accept` header or
+  none. Atom itself still works (`releases.atom` and `commits/main.atom` both return 200), so this
+  is the issues feed specifically being withdrawn. **A token is now effectively required.** The unit
+  tests passed throughout because they parse a synthetic fixture — only running the live path found
+  it. The module is kept (it costs nothing and would resume working), but it now reports *why* it
+  failed, and `doctor`'s no-token warning says so.
+- **`RepoScan.error` is now populated.** Before this, a repo whose REST fetch failed fell through to
+  a fallback that returns nothing, and reported `0 kept` — indistinguishable from a repo with no open
+  issues. Failed repos now print `FAILED — <reason>`.
+- **Two signals were measured to be dead, and the measurement is what found them:**
+  1. `comments < 3` awarded full marks to **81% of 603 candidates**. That is not a signal, it is a
+     constant. Now graduated: 0 comments full · 1–2 at 60% · 3–5 at 25% · 6+ nothing. Most common
+     bucket fell from 81% to 48%.
+  2. The MCP keyword list contained `"tool"`, `"prompt"` and `"resource"` — words in nearly every
+     issue in an MCP repo, so the system's strongest signal (30 points) fired almost universally.
+     Replaced with actual wire-protocol vocabulary (`server/discover`, `tools/call`, `_meta`,
+     `streamable http`, `jsonrpc`, …). The queue visibly improved: it now leads with genuine protocol
+     issues instead of "Log exceptions in tool calls".
+- **Measuring on the queue would have found neither.** The top ten all score high by construction, so
+  every signal looks saturated. `signal-spread.ts` measures the pool, which is why it works.
+- `laneFit` was found to be a near-constant too — 91% get the full 25, because ten of twelve repos
+  have a PR lane — but it is **kept deliberately**: the two lanes print side by side with their
+  scores, and without it those numbers would not be comparable. Documented in the code rather than
+  silently left as noise.
+- Score spread after tuning: min 54 · p25 77 · p50 88 · p75 99 · max 125.
+
+**Deferred:** `record_verification` to Aethereum — MCP tools still not loaded this session; the run
+artifact under `runs/` is the evidence and is committed.
 
 ---
 

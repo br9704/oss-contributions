@@ -52,7 +52,8 @@ export function runChecks(input: DoctorInput): Check[] {
       ? {
           name: "gh token",
           status: "warn",
-          detail: "no token — scans fall back to the tokenless atom path, which carries no labels or assignees. Run `gh auth login`.",
+          detail:
+            "no token — and there is no working fallback: GitHub returns 406 for issues.atom as of 2026-08-14. Run `gh auth login`.",
         }
       : { name: "gh token", status: "pass", detail: "present, read from the gh keyring at scan time" },
   );

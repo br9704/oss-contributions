@@ -1,11 +1,20 @@
 /**
- * The zero-auth fallback.
+ * The zero-auth fallback — **which GitHub has retired.**
  *
- * Every public repo exposes `https://github.com/{owner}/{repo}/issues.atom`, and
- * it needs no token and spends no REST budget. It carries less than the API does
- * — no labels, no assignee, no comment count — so it is a degraded path, not an
- * equal one. It exists so a scan still returns something useful on a machine
- * with no `gh` login, and so the engine is never hard-blocked by a rate limit.
+ * `ENGINEERPROMPT.md` records that "every repo exposes
+ * `https://github.com/{owner}/{repo}/issues.atom` — filter client-side". Tested
+ * against the live site on 2026-08-14, that is no longer true: `issues.atom`
+ * returns **HTTP 406 Not Acceptable** for every repo tried
+ * (`modelcontextprotocol/inspector`, `vercel/ai`, `br9704/ccline`), with any
+ * `accept` header or none. Atom itself still works — `releases.atom` and
+ * `commits/main.atom` both return 200 — so this is the issues feed specifically
+ * being withdrawn, not a transport problem.
+ *
+ * The practical consequence: **a token is now effectively required.** This module
+ * is kept because it costs nothing, is fully tested, and would start working
+ * again if the feed returns — but `fetchIssuesAtom` now reports *why* it failed
+ * instead of returning an empty list that looks like a repo with no issues. A
+ * silent empty fallback is worse than no fallback.
  *
  * Parsing is deliberately regex-based rather than pulling in an XML dependency:
  * the feed's shape is fixed and narrow, and a parser dependency in a tool whose
@@ -77,10 +86,31 @@ export function parseAtom(xml: string): AtomEntry[] {
   return entries;
 }
 
-export async function fetchIssuesAtom(repo: string): Promise<AtomEntry[]> {
-  const response = await guardedFetch(atomUrl(repo), {
-    headers: { accept: "application/atom+xml", "user-agent": "ossq (read-only)" },
-  });
-  if (!response.ok) return [];
-  return parseAtom(await response.text());
+export interface AtomResult {
+  readonly entries: AtomEntry[];
+  /** Present when the feed could not be read. Never swallowed. */
+  readonly error?: string;
+}
+
+export async function fetchIssuesAtom(repo: string): Promise<AtomResult> {
+  let response: Response;
+  try {
+    response = await guardedFetch(atomUrl(repo), {
+      headers: { accept: "application/atom+xml", "user-agent": "ossq (read-only)" },
+    });
+  } catch (err) {
+    return { entries: [], error: `atom fetch failed: ${(err as Error).message}` };
+  }
+
+  if (response.status === 406) {
+    return {
+      entries: [],
+      error: "issues.atom returns 406 — GitHub has retired the issues feed, so there is no tokenless fallback",
+    };
+  }
+  if (!response.ok) {
+    return { entries: [], error: `issues.atom returned HTTP ${response.status}` };
+  }
+
+  return { entries: parseAtom(await response.text()) };
 }

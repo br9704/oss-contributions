@@ -16,7 +16,8 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "ossq": "node --experimental-strip-types src/cli.ts",
-    "live-check": "node --experimental-strip-types scripts/live-check.ts"
+    "live-check": "node --experimental-strip-types scripts/live-check.ts",
+    "signal-spread": "node --experimental-strip-types scripts/signal-spread.ts"
   },
   "keywords": [
     "oss",
