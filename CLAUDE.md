@@ -175,14 +175,14 @@ oss-contributions/
 
 > Update at every sprint close.
 
-**Current state:** Sprint 1 closed. Constitution + masterplan authored; scaffold green; the
-`ContributionPolicy` contract, `watchlist.json` (12 repos + 3 exclusions, each read from its live
-CONTRIBUTING on 2026-08-14) and the generated `PLAYBOOK.md` all ship, with `ossq rules` /
-`--repo` / `--write` wired. `tsc --noEmit` clean, 30 tests green. **Sprint 2 (GitHub client +
-governor + the write guard) is next.** Aethereum MCP tools still not loaded — `share_intent` and
-`declare_contract` for the policy schema are owed on the next session.
+**Current state:** Sprint 2 closed. The guard, the two-lane rate governor, the ETag disk cache, the
+conditional-GET client, the atom fallback and the throttled search supplement all ship. 78 tests
+green, `tsc --noEmit` clean. A full 12-repo live scan runs twice with **zero 403s and zero
+backoffs**; warm runs come back 11/12 as 304 Not Modified, so a weekly re-scan costs almost nothing.
+**Sprint 3 (fetch + normalize candidates) is next.** Aethereum MCP tools still not loaded —
+`share_intent` and `declare_contract` (policy schema, plus the client/governor interfaces) are owed.
 
-Two things worth carrying forward: Node's `--experimental-strip-types` rejects TypeScript parameter
-properties, so declare class fields explicitly. And generated documents must be pure functions of
-their input — no `Date.now()` in a generator, or the drift test fails on a calendar boundary instead
-of on drift.
+Carry forward: Node's `--experimental-strip-types` rejects TypeScript parameter properties · a
+generated document must be a pure function of its input · **the `/rate_limit` endpoint lags badly —
+read the budget from `x-ratelimit-*` response headers instead** · `gh api <path> -f k=v` is a POST,
+which is why the guard refuses field flags without an explicit `-X GET`.

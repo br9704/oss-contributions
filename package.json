@@ -15,7 +15,8 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
-    "ossq": "node --experimental-strip-types src/cli.ts"
+    "ossq": "node --experimental-strip-types src/cli.ts",
+    "live-check": "node --experimental-strip-types scripts/live-check.ts"
   },
   "keywords": [
     "oss",

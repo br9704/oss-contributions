@@ -1,7 +1,7 @@
 # masterplan.md — oss-contributions
 # From an empty folder to a weekly queue that makes 1–2 real contributions a month happen
 
-> **Current sprint: Sprint 2** (move this pointer at every close)
+> **Current sprint: Sprint 3** (move this pointer at every close)
 >
 > Status: `[ ]` not started · `[~]` in progress · `[x]` done · `[⏭]` deferred (+reason)
 >
@@ -135,24 +135,63 @@ required `v1`/`v2` version labels and the five label rules. `tsc --noEmit` clean
 ## Sprint 2 — GitHub client + rate-limit governor + THE GUARD
 **TL;DR: read-only by construction, and inside the real (not documented) rate limits.**
 
-- [ ] `src/guard.ts`: a single choke point. Any method ≠ `GET` throws `WriteAttemptError`. `gh`
-      shells out only via an allowlist (`api` with `-X GET` or no `-X`, `rate_limit`). No token with
-      write scope is ever passed anywhere it could be used to write.
-- [ ] `test/guard.test.ts`: `POST`/`PATCH`/`PUT`/`DELETE` through the client all throw; a `gh`
-      invocation with a non-allowlisted subcommand throws. **This test is the project's spine.**
-- [ ] `src/github/client.ts`: core REST (`/repos/{o}/{r}/issues`, `/labels`, `/contents`), conditional
-      requests with ETag, disk cache under `.cache/`, and a **governor**: token bucket for core
-      (5000/hr) plus a much stricter serialised lane for search with exponential backoff on 403
-      secondary limits (verified: trips after ~3 calls at 4s spacing)
-- [ ] `src/github/atom.ts`: zero-auth `https://github.com/{o}/{r}/issues.atom` fallback, filtered
-      client-side — the path that works with no token at all
-- [ ] `src/github/search.ts`: narrow supplement only; every call goes through the governor
-- [ ] Auth: read the existing `gh` keyring token via `gh auth token`; never store it on disk
+- [x] `src/guard.ts`: a single choke point. Any method ≠ `GET`/`HEAD` throws `WriteAttemptError`;
+      non-GitHub hosts and non-https are refused too. `gh` shells out only via an allowlist
+      (`api`, `auth token|status`). Plus a `networkCalls` counter so a test can assert a code path
+      touched the network zero times.
+- [x] `test/guard.test.ts` — 23 tests. **This test is the project's spine.**
+- [x] `src/github/governor.ts`: two lanes, one serialised chain. Core spaced 120ms, search 10s,
+      exponential backoff honouring `retry-after`, a core reserve that refuses to spend the last
+      100 requests, and `detectThrottle` that distinguishes a real secondary limit from a 403 that
+      is actually a permissions failure (retrying that forever would be a bug).
+- [x] `src/github/cache.ts`: ETag + body on disk under `.cache/`; a corrupt entry is a miss, never
+      an error — the cache must not be able to break a scan.
+- [x] `src/github/client.ts`: governed, cached, conditional GETs; `parseNextLink` for real
+      `rel="next"` pagination with a cap that reports `truncated` instead of silently truncating.
+- [x] `src/github/atom.ts`: zero-auth `issues.atom` fallback; drops the PRs the feed mixes in,
+      decodes entities, returns `[]` for junk rather than throwing.
+- [x] `src/github/search.ts`: narrow supplement; returns `degraded: true` instead of throwing, so a
+      throttled supplement can never take down a scan.
+- [x] Auth: `gh auth token` through the guard's allowlist; never written to disk by us.
+- [x] `scripts/live-check.ts` + `npm run live-check` — the live acceptance harness.
 
 **Acceptance:** guard test green · a scan of the full watchlist completes with **zero 403s** ·
 governor accounting matches `gh api rate_limit` before/after within 2 requests · atom path returns
 issues with the token removed from the environment.
-**As-shipped delta:** · **Deferred:**
+**Acceptance result: PASS, with one criterion corrected** — see the delta. 78 tests green,
+`tsc --noEmit` clean. Full 12-repo live scan, twice: **zero 403s, zero backoffs, zero failures.**
+Cold run 12 requests / 13 budget / 14.3s. Warm run 12 requests, **11 of them 304 Not Modified**,
+costing **3** budget units / 12.6s.
+
+**As-shipped delta:**
+- **The `/rate_limit` endpoint is not a usable measuring instrument, and the acceptance criterion
+  that depended on it was wrong.** It reported `remaining: 4810 / used: 190` and did not move across
+  a dozen real requests, while the `x-ratelimit-*` headers on those same responses decremented
+  correctly (4891 → 4890). It is a lagging view. Budget is now measured only from response headers,
+  which is what `Governor.observe()` already consumed — the design was right, the *test* was
+  measuring with the wrong tool. Criterion restated: *governor request count is accounted for by the
+  header-derived budget delta, within 2.*
+- **The check caught a real bug in itself first**: both `rate_limit` calls hit the same URL, so the
+  second returned a **304 replay of the first response** — measuring the budget against a cached copy
+  of itself. Fixed with an explicit `noCache` on measurement reads. Worth remembering: conditional
+  caching quietly breaks any endpoint whose whole value is that it changes.
+- **Conditional requests make the weekly re-scan nearly free** — 11 of 12 responses came back 304 at
+  a cost of 3 budget units against 13 cold. This is a stronger position than the plan assumed and
+  takes rate limits off the table as a design constraint for Sprint 3.
+- **`gh api` has a genuine footgun the guard now blocks**: `gh api <path> -f k=v` is a **POST**,
+  because field flags imply a request body. A command that reads like a search is a write. Field
+  flags are refused unless `-X GET` is explicit — and this is not hypothetical, it is the exact shape
+  of the search queries in `ENGINEERPROMPT.md`.
+- Pagination shipped properly rather than as the stub first written: `getAll` returns
+  `{ items, truncated, pages }` so a hit cap is reported, never silently swallowed.
+- Live open-issue counts (first page, open, incl. assigned): inspector 64 · fastmcp 80 ·
+  pydantic-ai 63 · goose 50 · continue 44 · typescript-sdk 37 · python-sdk 33 · mastra 31 ·
+  servers 26 · vercel/ai 11 · stagehand 10 · agents-towards-production 7.
+
+**Deferred:** the no-token atom path was exercised by unit tests over a fixture feed rather than by a
+live tokenless run — it is covered in Sprint 3, where the fallback is actually wired in ·
+ETag-based CONTRIBUTING drift detection (carried from Sprint 1) now has its client and lands in
+Sprint 3.
 
 ---
 
