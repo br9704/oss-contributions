@@ -1,0 +1,37 @@
+{
+  "name": "ossq",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Finds and triages OSS contribution candidates into a review queue. Never writes to GitHub.",
+  "type": "module",
+  "bin": {
+    "ossq": "./dist/cli.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "ossq": "node --experimental-strip-types src/cli.ts"
+  },
+  "keywords": [
+    "oss",
+    "contributions",
+    "github",
+    "triage",
+    "cli"
+  ],
+  "author": "Bruno Jaamaa",
+  "license": "MIT",
+  "dependencies": {
+    "commander": "^12.1.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "typescript": "^5.7.0",
+    "vitest": "^2.1.0"
+  }
+}
