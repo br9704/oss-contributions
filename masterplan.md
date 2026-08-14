@@ -1,7 +1,7 @@
 # masterplan.md — oss-contributions
 # From an empty folder to a weekly queue that makes 1–2 real contributions a month happen
 
-> **Current sprint: Sprint 4** (move this pointer at every close)
+> **Current sprint: Sprint 5** (move this pointer at every close)
 >
 > Status: `[ ]` not started · `[~]` in progress · `[x]` done · `[⏭]` deferred (+reason)
 >
@@ -247,24 +247,43 @@ is declared but never populated; failures currently fall through to the atom pat
 ## Sprint 4 — Scoring
 **TL;DR: rank by fit, not by ease. One scorer per signal, each independently testable.**
 
-- [ ] `src/score/` — one module per signal, each returning `{ points, why }` so the queue can
-      explain itself:
-      - **stack match** — TS/React/MCP > Python > other; MCP-protocol issues score highest
-      - **lane fit** — a `pr`-lane issue Bruno can actually merge outranks an `issue`-lane one,
-        *unless* the issue-lane repo credits co-authorship (vercel/ai) — then they're level
-      - **freshness** — recent = less likely contested; decays over ~30 days
-      - **contest signal** — `comments:<3`, low reactions, no linked PR, no claiming comments
-      - **maintainer responsiveness** — median time-to-first-maintainer-response on that repo's
-        recent issues; a repo that never replies scores its candidates down
-      - **reproduction present** — an issue with steps is one that can be verified (the curl rule)
-      - **personal use** — a flag in `watchlist.json` for tools Bruno actually runs; this is his
-        highest-quality bug-discovery surface and scores accordingly
-- [ ] `src/score/index.ts` composes them; weights in one exported constant, tuned in Sprint 8
-- [ ] Hard cap: 10 candidates. If more qualify, show fewer, better.
+- [x] `src/score/signals.ts` — eight signals, each returning `{ name, points, why }`:
+      **stack match** (MCP protocol work highest) · **lane fit** · **freshness** · **contest signal**
+      · **reproduction present** · **personal use** · **engagement** · **label gate**
+- [x] `src/score/index.ts` composes them; `WEIGHTS` is one exported constant for Sprint 8 tuning
+- [x] Hard cap of 10, with an issue-lane floor so the PR lane cannot crowd it out
+- [x] Deterministic ranking — ties break on repo then issue number, never on input order
+- [x] `test/score.test.ts` — 29 tests
 
 **Acceptance:** each scorer unit-tested against fixtures · scores are explainable — every candidate
 carries the `why` list that produced its number · cap enforced.
-**As-shipped delta:** · **Deferred:**
+**Acceptance result: PASS** — every signal has its own tests; a test asserts the total *equals the
+sum of its own signals*, so the number can never drift from the reasons; cap and lane floor both
+tested. 140 tests green, `tsc --noEmit` clean.
+
+**As-shipped delta:**
+- **Maintainer responsiveness was specified as "median time-to-first-maintainer-response on recent
+  issues". That is not affordable** — it needs the comments of every recent issue plus each
+  commenter's association, which is hundreds of requests per repo per week for a tiebreaker. Replaced
+  with an **engagement proxy** computed from data the scan already holds: the fraction of open issues
+  carrying at least one comment. Its weakness is stated in the code and in its own `why` string —
+  comments include non-maintainer noise, so a chatty community with absent maintainers scores higher
+  than it deserves. It is weighted lowest of the eight (8 points against stack match's 30) and
+  refuses to score at all below a sample of five.
+- Added an eighth signal not in the plan, **label gate**, because Sprint 1's policy data made it
+  cheap and it is the single most actionable fact about a candidate: `prs welcome` on fastmcp lifts
+  an assignment gate outright, and `help wanted` on the TS SDK means the maintainers have said they
+  will not get to it.
+- **The issue-lane floor is a correction to the plan's pure score ranking.** Scoring alone would let
+  the PR lane fill all ten slots and quietly undo the dual-lane decision, since PR-lane candidates
+  score higher by construction. Three slots are reserved; unused PR slots fall back to the issue lane.
+- `uncontested` deliberately does not penalise an *unknown* linked-PR status — only a confirmed one.
+  Sprint 3's rule that unknown stays unknown has to hold here too, or the bounded linked-PR budget
+  would silently demote everything past position 40.
+
+**Deferred:** weight tuning against real output — that is Sprint 8's job, and doing it before the
+queue renders would be guesswork · reactions are collected but not yet scored; comment count proved
+the stronger contest signal and a second correlated signal would double-count.
 
 ---
 
