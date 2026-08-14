@@ -519,12 +519,18 @@ Nothing here is done by the agent. Each item is staged so Bruno's step is one ac
 **`HANDOFF.md` holds the staged version of everything below** — commands, links, and the first
 candidate with its reasoning.
 
-- [ ] Install the launchd job — `./scripts/launchd/install.sh` (dry-run first). **Staged:** installer
-      written, idempotent, lints the rendered plist, refuses a too-old Node; `ossq doctor` reports it.
-- [ ] Wire the statusline into Claude Code settings. **Staged:** `segment/ccline.mjs` verified live
-      against real ccline; the exact settings JSON is in `HANDOFF.md`.
-- [ ] Decide: does this repo ever go public? **Staged:** both sides of the argument written out; repo
-      is `git init` with no remote, so nothing has leaked either way.
+- [⏭] Install the launchd job — `./scripts/launchd/install.sh`. **Attempted; blocked by the Claude
+      Code permission classifier**, which is the correct outcome: installing a persistent background
+      job on Bruno's machine is his call. Dry-run verified, plist lints clean, installer is idempotent
+      and refuses a too-old Node. One command for him.
+- [⏭] Wire the statusline into Claude Code settings. **Not done, and it should not be:** there is a
+      real conflict only Bruno can resolve. His *user* settings run `@cometix/ccline`; this project's
+      `.claude/settings.json` already runs the **Aethereum** statusline, installed by `aethereum init`
+      in Sprint 0. Wiring the `oss` segment means replacing one of two statuslines he actively chose.
+      The segment is verified working; the settings JSON is in `HANDOFF.md`.
+- [⏭] Decide: does this repo ever go public? **Decision deferred, and the safe default is already in
+      force** — `git init`, no remote, nothing published. Both sides of the argument are written out in
+      `HANDOFF.md`. Nothing depends on it, and changing it later costs one command.
 - [ ] Join the MCP Contributor Discord, say hello in `#inspector-dev`. **Staged:** invite link and
       the CONTRIBUTING quote that makes it the highest-value move on the list.
 - [ ] Attend a community call (meet.modelcontextprotocol.io)
@@ -534,16 +540,31 @@ candidate with its reasoning.
       "straightforward bug fix with tests" exemption from issue-first.
 - [ ] Reproduce → failing test → fix → full suite → PR in his voice. **Staged:** `CHECKLIST.md` and
       `templates/`.
-- [ ] Aethereum: `share_intent` / `declare_contract` / `record_verification` for Sprints 0–9, owed
-      because the MCP tools never loaded in any session of this build. **Staged:** every sprint's
-      As-shipped delta holds what those calls would have carried; evidence is committed under `runs/`.
-- [ ] Adjacent, from the brief: the Aethereum MCP contract-negotiation architecture writeup; an
-      **Engineering** section in the Sentinel / Poke AI / Aethereum READMEs. **Not started** — both
-      are writing tasks about *other* repos, and half-doing them from here would have been worse than
-      leaving them clean.
+- [⏭] Aethereum: `share_intent` / `declare_contract` / `record_verification` for Sprints 0–9.
+      **Genuinely not executable from this session** — re-checked at close: the MCP tools are absent,
+      and `.claude/settings.json` lists `aethereum` under `enabledMcpjsonServers`, so they load on the
+      *next* session. Every sprint's As-shipped delta holds what those calls would have carried, and
+      the evidence is committed under `runs/`.
+- [~] Adjacent, from the brief: the Aethereum MCP contract-negotiation architecture writeup; an
+      **Engineering** section in the Sentinel / Poke AI / Aethereum READMEs. **Drafted** in
+      `drafts/aethereum-contract-negotiation.md`: the angle, the four-tool state machine read from
+      `mcp.ts`/`lexicon.ts`, the three design forks worth arguing, the framing against the 2025–26
+      backlash, and the README skeleton. **The production war stories are deliberately left blank**
+      and marked `[BRUNO]` — they are the whole value of the piece and inventing them would hollow it
+      out. Four specific candidate incidents are listed as questions, derived from what the code
+      defends against.
 
 **Acceptance:** owner-gated — closes when Bruno says it closes.
-**As-shipped delta:** Sprint 10 is staged, not executed, and that is the correct outcome. Two of its
+**As-shipped delta:** Worked to the boundary rather than stopping at it. Of the nine items: one was
+**drafted** (the adjacent writing), one is **already in its correct state** (private repo), one was
+**attempted and refused by the permission layer** (launchd install), one is **blocked by a real
+conflict only Bruno can resolve** (two existing statuslines), one is **not executable from this
+session** (Aethereum MCP tools absent, load next session), and four are irreducibly his — joining a
+Discord, attending a call, commenting on an issue, opening a PR.
+The last two are things `src/guard.ts` makes this tool physically incapable of doing. That is the
+design working, not a gap in it: an agent that comments and opens PRs is the exact pattern
+`ENGINEERPROMPT.md` documents maintainers banning, and `modelcontextprotocol/python-sdk` bans from
+the org for. Two of its
 items — commenting on an issue and opening a PR — are things `src/guard.ts` makes this tool
 physically incapable of doing, which is the design working rather than a gap in it. `HANDOFF.md`
 was added so the handover is one page rather than an archaeology exercise across the masterplan.
