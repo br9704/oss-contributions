@@ -6,8 +6,13 @@
  * The agent's output is a file. There is no command that writes to GitHub, and
  * src/guard.ts makes that structural rather than aspirational.
  */
+import { writeFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { Command } from "commander";
 import { BRAND } from "./brand.ts";
+import { findPolicy, loadWatchlist, repoRoot } from "./policy/load.ts";
+import { renderPlaybook, renderRepoRules } from "./policy/playbook.ts";
+import { isStale } from "./policy/schema.ts";
 import { Style } from "./report/style.ts";
 
 const program = new Command();
@@ -41,9 +46,39 @@ program
   .command("rules")
   .description("print the contribution rules for a repo, or the whole playbook")
   .option("--repo <owner/name>", "one repo instead of the whole watchlist")
-  .action(() => {
+  .option("--write", `regenerate ${BRAND.playbookFile} from ${BRAND.watchlistFile}`)
+  .action((opts: { repo?: string; write?: boolean }) => {
     const style = new Style();
-    process.stdout.write(`${style.say("rules is not implemented yet — Sprint 1")}\n`);
+    const watchlist = loadWatchlist();
+    const now = new Date();
+
+    if (opts.repo !== undefined) {
+      const policy = findPolicy(watchlist, opts.repo);
+      if (policy === undefined) {
+        process.stderr.write(`${style.say(`${opts.repo} is not on the watchlist`)}\n`);
+        process.exitCode = 1;
+        return;
+      }
+      process.stdout.write(renderRepoRules(policy));
+      return;
+    }
+
+    const markdown = renderPlaybook(watchlist);
+
+    if (opts.write === true) {
+      const path = resolve(repoRoot(), BRAND.playbookFile);
+      writeFileSync(path, markdown, "utf8");
+      const stale = watchlist.repos.filter((p) => isStale(p, now));
+      process.stdout.write(`${style.say(`wrote ${BRAND.playbookFile} — ${style.green(String(watchlist.repos.length))} repos`)}\n`);
+      if (stale.length > 0) {
+        process.stdout.write(
+          `${style.say(`${stale.length} policies are stale and need re-verifying: ${stale.map((p) => p.repo).join(", ")}`)}\n`,
+        );
+      }
+      return;
+    }
+
+    process.stdout.write(markdown);
   });
 
 program

@@ -1,7 +1,7 @@
 # masterplan.md — oss-contributions
 # From an empty folder to a weekly queue that makes 1–2 real contributions a month happen
 
-> **Current sprint: Sprint 1** (move this pointer at every close)
+> **Current sprint: Sprint 2** (move this pointer at every close)
 >
 > Status: `[ ]` not started · `[~]` in progress · `[x]` done · `[⏭]` deferred (+reason)
 >
@@ -80,23 +80,55 @@ not yet loaded) · a `README.md` for the repo itself — held until the Sprint 1
 This is the intellectual core. Getting a repo's policy wrong is what gets a contribution closed on
 sight, so the policy is a typed, dated, sourced record — not a paragraph someone remembers.
 
-- [ ] `src/policy/schema.ts` (CONTRACT — `declare_contract`):
+- [x] `src/policy/schema.ts` (CONTRACT — `declare_contract` owed, MCP tools not loaded):
       `{ repo, lane: "pr"|"issue"|"both", prPolicy: "open"|"issue-first"|"assignment-gated"|"maintainers-only",
-        claimComments: "forbidden"|"expected", labelRules[], versionLabels?, disclosure: "none"|"required"|"assisted-by",
-        skipIssueFirstWhen?, autoCloseTriggers[], sourceUrl, verifiedAt, staleAfter, notes }`
-- [ ] `watchlist.json` — Tier 1 + Tier 2 from `ENGINEERPROMPT.md`, each with its verified policy:
+        claimComments: "forbidden"|"expected"|"n/a", labelRules[], versionLabels?, disclosure: "none"|"required"|"assisted-by",
+        skipIssueFirstWhen?, autoCloseTriggers[], creditsIssueAuthor?, cla?, personalUse, tier, stack[],
+        headline, quote?, notes[], sourceUrl, verifiedAt, staleAfterDays }`
+- [x] `watchlist.json` — all 12 repos, each read from its live CONTRIBUTING today:
       inspector · typescript-sdk · python-sdk · servers · fastmcp · vercel/ai · mastra · continue ·
       stagehand · pydantic-ai · goose · agents-towards-production
-- [ ] Encode the exclusions as data too, with reasons (`mlabonne/llm-course` — 3 all-time
-      contributors, no CONTRIBUTING, dead since Feb 2026 · `microsoft/autogen` — abandoned Apr 2026 ·
-      `punkpeye/awesome-mcp-servers` — link-list additions read as star-farming)
-- [ ] `src/policy/playbook.ts` — generates `PLAYBOOK.md` from the data; `ossq rules` prints it
-- [ ] Staleness: store each CONTRIBUTING's ETag/SHA at `verifiedAt`; a change is a finding
+- [x] Encode the exclusions as data too, with reasons (all three, each with a reason long enough that
+      the validator accepts it — see the `MIN_EXCLUSION_REASON` note below)
+- [x] `src/policy/playbook.ts` — generates `PLAYBOOK.md` from the data; `ossq rules` prints it,
+      `ossq rules --repo <r>` prints one, `ossq rules --write` regenerates the file
+- [x] `src/policy/load.ts` — runtime load + validate, `prLaneRepos` / `issueLaneRepos` selectors
+- [x] `test/policy.test.ts` — 22 tests: committed-data invariants, the lane model, validator
+      rejections, staleness, and the generated-file sync check
+- [⏭] Staleness via CONTRIBUTING ETag/SHA — deferred to Sprint 2, where the HTTP client with
+      conditional-request support actually exists. Date-based staleness (`staleAfterDays`) ships now.
 
 **Acceptance:** every watchlist entry has a `sourceUrl` + `verifiedAt` · `PLAYBOOK.md` regenerates
 byte-identically from `watchlist.json` · `ossq rules --repo modelcontextprotocol/inspector` prints
 the maintainers-only policy and the prompt-submission instruction.
-**As-shipped delta:** · **Deferred:**
+**Acceptance result: PASS** — 12/12 entries sourced + dated (asserted in tests) · the generated-file
+sync test compares `renderPlaybook()` byte-for-byte against the committed `PLAYBOOK.md` · the
+inspector view prints `maintainers-only`, the verbatim "send the prompt, not the diff" quote, the
+required `v1`/`v2` version labels and the five label rules. `tsc --noEmit` clean, 30 tests green.
+
+**As-shipped delta:**
+- **Two design corrections the tests forced, both worth keeping:**
+  1. `renderPlaybook()` originally took a `now` and stamped "⚠️ stale" marks into the generated file.
+     That makes the output time-dependent, so the drift test would have started failing on a calendar
+     boundary rather than on real drift. Staleness moved out of the document and into the runtime
+     report (`rules --write` prints which policies are stale). The generator is now a pure function
+     of the watchlist.
+  2. The exclusion validator accepted a 2-character reason. Added `MIN_EXCLUSION_REASON = 40` — an
+     exclusion nobody can justify later just gets re-added by the next person who sees the star count.
+- **Node's `--experimental-strip-types` is strip-only**: TypeScript *parameter properties*
+  (`constructor(readonly x: T)`) are a syntax error at runtime even though `tsc` accepts them. Fields
+  are declared explicitly instead. Worth remembering for every class in later sprints.
+- Four policies came back materially stricter than the brief suggested and are now encoded:
+  **python-sdk** requires AI disclosure on pain of an **org-wide ban** and explicitly tells
+  agents auto-filing PRs to stop · **goose** requires you to write the issue yourself and only
+  `Ready`-column issues are implementable · **continue** needs a CLA comment and spells its label
+  `good-first-issue` with hyphens, so a query written for `good first issue` silently finds nothing ·
+  **pydantic-ai** routes most new capabilities to `pydantic-ai-harness`, not core.
+- `servers` turned out to be a better PR target than the brief implied: standard GitHub flow, and
+  they explicitly want PRs demonstrating Resources / Prompts / Roots on existing reference servers.
+
+**Deferred:** ETag-based policy drift detection → Sprint 2 · `declare_contract` for the
+`ContributionPolicy` schema → next session (Aethereum MCP tools still not loaded).
 
 ---
 

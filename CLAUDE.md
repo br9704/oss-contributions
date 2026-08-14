@@ -175,7 +175,14 @@ oss-contributions/
 
 > Update at every sprint close.
 
-**Current state:** Sprint 0 closed. Constitution + masterplan authored; TS/vitest scaffold green
-(`tsc --noEmit` clean, 8 tests); `ossq --help` runs with all four commands stubbed; Aethereum room
-`oss-contributions` live. **Sprint 1 (policy model + PLAYBOOK) is next.** Aethereum MCP tools were
-not loaded this session — `share_intent`/`declare_contract` owed on the next one.
+**Current state:** Sprint 1 closed. Constitution + masterplan authored; scaffold green; the
+`ContributionPolicy` contract, `watchlist.json` (12 repos + 3 exclusions, each read from its live
+CONTRIBUTING on 2026-08-14) and the generated `PLAYBOOK.md` all ship, with `ossq rules` /
+`--repo` / `--write` wired. `tsc --noEmit` clean, 30 tests green. **Sprint 2 (GitHub client +
+governor + the write guard) is next.** Aethereum MCP tools still not loaded — `share_intent` and
+`declare_contract` for the policy schema are owed on the next session.
+
+Two things worth carrying forward: Node's `--experimental-strip-types` rejects TypeScript parameter
+properties, so declare class fields explicitly. And generated documents must be pure functions of
+their input — no `Date.now()` in a generator, or the drift test fails on a calendar boundary instead
+of on drift.
