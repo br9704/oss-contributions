@@ -24,3 +24,16 @@ TODO-BRUNO.md
 
 # Personal career brief, not project documentation.
 ENGINEERPROMPT.md
+
+# Working drafts. Kept on disk, never published: the #inspector-dev introduction
+# is a script for entering a maintainer community that can read this repo,
+# aethereum-contract-negotiation.md names unpublished products and private
+# source paths, and mcp-sdk-2619/PR.md carries a home-directory path.
+drafts/
+
+# Local agent wiring. These carried a live bearer token until 2026-08-15 and now
+# read it from the environment; they are machine-specific either way.
+.mcp.json
+opencode.json
+.cursor/mcp.json
+.vscode/mcp.json
