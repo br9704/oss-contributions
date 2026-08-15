@@ -208,16 +208,17 @@ $ npm run ossq -- doctor
   ok    policies         12 repos, all within their re-verify window
   ok    queue            10 candidates, scanned 0h ago (7 PR lane, 3 issue lane)
   ok    CANDIDATES.md    present
-  warn  weekly job       not installed — run `./scripts/launchd/install.sh` (owner-gated; the agent does not install it)
+  ok    weekly job       dev.jaamaa.ossq installed — Monday 09:00 local
   ok    ccline segment   ccline-cli resolvable — `segment/ccline.mjs` can render
   ok    cache            warm — conditional requests make a re-scan nearly free
 
 > last scan 2026-08-15 09:06 queued 10
-> warns above
+> all surfaces wired
 ```
 
 `doctor` exits 0 on warnings and 1 only on failures: a fresh clone legitimately has no queue and no
-scheduled job, and making that an error would train the exit code out of meaning anything.
+scheduled job, and making that an error would train the exit code out of meaning anything. On a
+fresh clone the weekly job reads `warn  not installed — run ./scripts/launchd/install.sh`.
 
 `rules` prints a repo's actual policy, rendered from `watchlist.json` — the same data the scanner
 filters on. Abridged, but otherwise verbatim:
@@ -315,12 +316,12 @@ re-reading; a repo that changes its practice without changing the file is not.
 ## Status
 
 The engine is complete and running: sprints 0 through 9 shipped `scan · queue · rules · doctor`, a
-scored dual-lane queue, a ccline statusline segment, a weekly launchd job and the contribution
-templates, with 213 tests green and zero 403s across full live scans. What remains is
+scored dual-lane queue, a ccline statusline segment and the contribution templates, with 213 tests
+green and zero 403s across full live scans. The weekly job is installed — `dev.jaamaa.ossq`, Monday
+09:00 local — and `ossq doctor` reports all eight surfaces wired. What remains is
 [Sprint 10 in the masterplan](./masterplan.md#sprint-10--owner-gated-deferred-to-the-very-end-by-directive),
-and every item in it belongs to a person rather than to the tool: installing the scheduled job,
-joining the MCP Contributor Discord, attending a community call, and submitting the first
-contribution.
+and every item left in it belongs to a person rather than to the tool: joining the MCP Contributor
+Discord, attending a community call, and submitting the first contribution.
 
 That last one is staged rather than done. The top candidate,
 [`typescript-sdk#2619`](https://github.com/modelcontextprotocol/typescript-sdk/issues/2619), has

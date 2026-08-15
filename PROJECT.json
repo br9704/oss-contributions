@@ -99,12 +99,12 @@
     ]
   },
   "ownerGated": [
-    "install the weekly launchd job (./scripts/launchd/install.sh — dry-run verified, plist lints clean)",
     "wire the ccline statusline segment into Claude Code settings (conflicts with two statuslines already in use)",
     "join the MCP Contributor Discord and post in #inspector-dev (introduction drafted, kept out of the published tree)",
     "attend an MCP community call at meet.modelcontextprotocol.io",
     "submit the prepared fix for modelcontextprotocol/typescript-sdk#2619 (reproduced from source, 9 tests written failing first, that project's client suite 785 to 794 passing; the tool cannot submit it)",
-    "purge the committed Aethereum bearer token from git history and rotate it before the repo is pushed public"
+    "rotate the Aethereum bearer token (it has been purged from git history, but treat it as burned)",
+    "re-read modelcontextprotocol/python-sdk's CONTRIBUTING — the scanner detected it changed on 2026-08-15, so its stored verifiedAt is now older than the document"
   ],
   "github": {
     "description": "Finds and triages OSS contribution candidates into a weekly review queue. Never writes to GitHub — enforced by a guard module and 23 tests.",
