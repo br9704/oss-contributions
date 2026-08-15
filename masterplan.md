@@ -682,6 +682,25 @@ than worked around.
   verifications recorded with evidence pointers.
 - One masterplan repair: a duplicated clause in Sprint 10's As-shipped delta, left by an in-place
   edit, was removed. Noted inline there rather than silently.
+- **Policy drift detection fired for real, on its second-ever live run**, and this is the best thing
+  in the sprint. The 2026-08-15 re-scan found `modelcontextprotocol/python-sdk` had changed its
+  CONTRIBUTING since the 2026-08-14 reading — SHA `b0fb9fa` → `0925132` — and the queue printed the
+  re-read warning above its footer. Sprint 3 built that feature and Sprint 8 could only confirm *no*
+  drift; it had never had positive evidence until now. Captured in `docs/evidence/scan-summary.json`
+  under `driftDetected`. **Consequence: python-sdk's stored `verifiedAt` of 2026-08-14 is now older
+  than the document it describes, so that policy needs a human re-read before anyone acts on a
+  python-sdk candidate.** This is the mechanism working exactly as designed — the whole point of
+  storing a `sourceUrl` and a `verifiedAt` is that a rule can be re-checked rather than trusted.
+- The 2026-08-15 run also re-derived every published number: 594 considered (was 603), 10 queued,
+  7 PR / 3 issue across 6 distinct repos, 2287 fetched, 1693 excluded — **1430 of them pull requests,
+  63%**, which is the clearest evidence yet for the Sprint 3 finding that the REST issues endpoint is
+  PR-dominated. 76 core requests, 58.1s, 0 failed repos, 0 degraded. Day-over-day comparison is
+  preserved in `exclusions.json` under `comparisonWithPreviousDay`, so either day is citable as long
+  as it is dated.
+- `typescript-sdk#2619` fell out of the top ten on the new run — not excluded, not contested, just
+  displaced by two newer protocol issues in the same repo under the per-repo diversity cap. The
+  prepared fix is unaffected and still uncontested. Worth noting because it is the diversity cap
+  doing its job on the very candidate that motivated it.
 
 - **Two attributed quotes were wrong, and were caught by verifying them live rather than by
   re-reading our own notes.** `modelcontextprotocol/inspector`'s CONTRIBUTING was being quoted as
