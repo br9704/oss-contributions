@@ -42,3 +42,15 @@ opencode.json
 .claude/settings.json
 .codex/hooks.json
 .cursor/hooks.json
+
+# --- machine-local agent + secret config (uniform block) ---
+# .env, .env.*, .mcp.json, opencode.json and .vscode/mcp.json are already
+# ignored above and are deliberately not repeated here. The directory rules
+# below widen the narrower per-file rules above to the whole agent directory.
+!.env.example
+.aethereum*
+.claude/
+.codex/
+.cursor/
+.vercel
+*-ENGINEERPROMPT.md
