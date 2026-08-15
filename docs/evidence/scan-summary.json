@@ -1,0 +1,54 @@
+{
+  "note": "Extracted from the raw run artifacts written by `ossq scan` (runs/<iso>.json, uncommitted — ~700KB each because they hold every fetched issue body). The cold run below is the current one. The warm figures are from the previous day's run, repeated six minutes after its own cold pass, and are what demonstrate the conditional-request behaviour.",
+  "cold": {
+    "artifact": "runs/2026-08-15T09-06-46-666Z.json",
+    "startedAt": "2026-08-15T09:06:46.666Z",
+    "finishedAt": "2026-08-15T09:07:44.739Z",
+    "durationSeconds": 58.1,
+    "requests": { "core": 76, "search": 0 },
+    "fetched": 2287,
+    "excluded": 1693,
+    "considered": 594,
+    "contested": 13,
+    "duplicates": 0,
+    "linkedPRChecked": 40,
+    "policyDrift": ["modelcontextprotocol/python-sdk"],
+    "stalePolicies": [],
+    "failedRepos": 0,
+    "degradedRepos": 0
+  },
+  "warmRepeat": {
+    "note": "Previous day. A cold scan at 13:12 followed by an identical scan at 13:18: every response came back 304 Not Modified and the second scan cost nothing.",
+    "artifact": "runs/2026-08-14T13-18-13-234Z.json",
+    "requests": { "core": 0, "search": 0 },
+    "considered": 603,
+    "coldRequestsSixMinutesEarlier": 76
+  },
+  "perRepo": [
+    { "repo": "modelcontextprotocol/inspector", "fetched": 75, "kept": 47, "excluded": 28, "pages": 1, "degraded": false },
+    { "repo": "modelcontextprotocol/typescript-sdk", "fetched": 200, "kept": 61, "excluded": 139, "pages": 2, "degraded": false },
+    { "repo": "modelcontextprotocol/python-sdk", "fetched": 200, "kept": 64, "excluded": 136, "pages": 2, "degraded": false },
+    { "repo": "modelcontextprotocol/servers", "fetched": 300, "kept": 77, "excluded": 223, "pages": 3, "degraded": false },
+    { "repo": "PrefectHQ/fastmcp", "fetched": 100, "kept": 73, "excluded": 27, "pages": 1, "degraded": false },
+    { "repo": "vercel/ai", "fetched": 400, "kept": 39, "excluded": 361, "pages": 4, "degraded": false },
+    { "repo": "mastra-ai/mastra", "fetched": 200, "kept": 23, "excluded": 177, "pages": 2, "degraded": false },
+    { "repo": "continuedev/continue", "fetched": 200, "kept": 77, "excluded": 123, "pages": 2, "degraded": false },
+    { "repo": "browserbase/stagehand", "fetched": 300, "kept": 87, "excluded": 213, "pages": 3, "degraded": false },
+    { "repo": "pydantic/pydantic-ai", "fetched": 100, "kept": 29, "excluded": 71, "pages": 1, "degraded": false },
+    { "repo": "block/goose", "fetched": 200, "kept": 10, "excluded": 190, "pages": 2, "degraded": false },
+    { "repo": "NirDiamant/agents-towards-production", "fetched": 12, "kept": 7, "excluded": 5, "pages": 1, "degraded": false }
+  ],
+  "queue": {
+    "size": 10,
+    "prLane": 7,
+    "issueLane": 3,
+    "distinctRepos": 6,
+    "scoreSpread": { "min": 54, "p25": 77, "p50": 88, "p75": 100, "max": 125 }
+  },
+  "driftDetected": {
+    "repo": "modelcontextprotocol/python-sdk",
+    "previousSha": "b0fb9fa57bdf82af33531a076f131c1cbc849ffb",
+    "currentSha": "09251324db04e2587a963fb95778ad2bc2e38c16",
+    "meaning": "That repo's CONTRIBUTING.md changed between the 2026-08-14 and 2026-08-15 scans. The scanner reports it and the queue prints a re-read warning; it does not attempt to interpret the change. The stored policy's verifiedAt date is now older than the document it describes."
+  }
+}

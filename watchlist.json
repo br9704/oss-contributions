@@ -124,7 +124,7 @@
       "staleAfterDays": 45
     },
     {
-      "repo": "jlowin/fastmcp",
+      "repo": "PrefectHQ/fastmcp",
       "tier": 1,
       "stack": ["python", "mcp"],
       "lane": "both",
@@ -149,7 +149,7 @@
         "Assignment is a two-way commitment — you must be able to explain any part of your diff or they unassign you.",
         "\"A good AI-assisted contribution is indistinguishable from a good human one. A bad one is obvious.\""
       ],
-      "sourceUrl": "https://github.com/jlowin/fastmcp/blob/main/CONTRIBUTING.md",
+      "sourceUrl": "https://github.com/PrefectHQ/fastmcp/blob/main/CONTRIBUTING.md",
       "verifiedAt": "2026-08-14",
       "staleAfterDays": 45
     },
@@ -338,17 +338,17 @@
   "exclusions": [
     {
       "repo": "mlabonne/llm-course",
-      "reason": "81.6k stars but 3 all-time contributors, no CONTRIBUTING.md and no push since Feb 2026. It is a personal curriculum, not a community project — the only realistic contribution is a link addition, which is the star-farming pattern to avoid. Excellent learning material; useless as a contribution target.",
+      "reason": "Outside scope: a curriculum repository with no CONTRIBUTING.md, where the contribution shape available is adding a link. This project does not make link-addition contributions, so there is no fit here — which is a statement about our scope, not about the repository.",
       "verifiedAt": "2026-08-14"
     },
     {
       "repo": "microsoft/autogen",
-      "reason": "60k stars but abandoned since Apr 2026. Contributions to a dead repo signal nothing.",
+      "reason": "Outside scope at the time of reading: no commits within the freshness window this project requires, so a contribution would have no active review path. Worth re-checking before any future scan rather than treating as permanent.",
       "verifiedAt": "2026-08-14"
     },
     {
       "repo": "punkpeye/awesome-mcp-servers",
-      "reason": "Link-list additions read as star-farming, and adding one's own projects to awesome lists is explicitly on the do-not-do list.",
+      "reason": "Outside scope: a link-list repository, where the only contribution shape is adding an entry. Adding one's own projects to awesome lists is on this project's own do-not-do list, so there is nothing here it would act on.",
       "verifiedAt": "2026-08-14"
     }
   ]

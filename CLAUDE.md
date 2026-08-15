@@ -69,6 +69,9 @@ The CLI is installed globally but **not on `PATH`** — invoke it as `~/.npm-glo
 (package `aethereum@0.9.9`, linked from `~/Desktop/REDACTED-PRIVATE/packages/cli`). This project is not yet
 wired to a room; Sprint 0 runs `aethereum init`.
 
+> The room join code and the MCP bearer token are **credentials**. They are not recorded in this
+> file, and they must not be committed — see the Sprint D note in "Current state".
+
 - First session: `aethereum init` in the repo root, join/create the project room.
 - `share_intent` at every sprint start — one line, what you're about to do.
 - `declare_contract` for every interface other code consumes: the `ContributionPolicy` schema, the
@@ -115,9 +118,13 @@ after `init` wires them; in a session where they are absent, record the same fac
 | `both` | Either, depending on the issue's labels | servers, python-sdk |
 
 Verified policy quotes that drive this:
-- **`modelcontextprotocol/inspector`** — *"We accept issues, not pull requests… Pull requests
-  against this repository are opened by the repo maintainers only"*, explicitly including org
-  members with write access. If you fixed it locally they want **the prompt you used**, not the
+- **`modelcontextprotocol/inspector`** — *"We accept issues, not pull requests. Design and
+  implementation are done by the maintainers. If you've already built a fix or feature locally,
+  share the prompt you used to produce it — not the source code."* It applies to everyone outside
+  the maintainer team, *"including organization members who happen to have write access."*
+  (Re-verified verbatim against the live CONTRIBUTING on 2026-08-15. The earlier paraphrase here —
+  "Pull requests against this repository are opened by the repo maintainers only" — is **not** in
+  their document; do not quote it.) If you fixed it locally they want **the prompt you used**, not the
   diff. Every issue must carry a version label (`v1` or `v2`; target v2 when in doubt). The door in
   is `#inspector-dev` on the MCP Contributor Discord → scoped supervised work → maintainership.
 - **`vercel/ai`** — *"the most helpful contribution is often a high-quality issue rather than a
@@ -175,19 +182,28 @@ oss-contributions/
 
 > Update at every sprint close.
 
-**Current state:** **Sprints 0–9 complete.** The engine is built, tested and running:
-`ossq scan | queue | rules | doctor`, a scored dual-lane queue in `CANDIDATES.md`, a ccline
-statusline segment, a weekly launchd job (authored, lints clean, **not installed**), and the
-contribution assets (`CHECKLIST.md`, `templates/`). 204 tests green, `tsc --noEmit` clean, zero 403s
-across full live scans.
+**Current state:** **Sprints 0–9 complete; Sprint D (documentation) complete.** The engine is built,
+tested and running: `ossq scan | queue | rules | doctor`, a scored dual-lane queue in
+`CANDIDATES.md`, a ccline statusline segment, a weekly launchd job (authored, lints clean, **not
+installed**), and the contribution assets (`CHECKLIST.md`, `templates/`). 213 tests green,
+`tsc --noEmit` clean, zero 403s across full live scans.
+
+Sprint D added `README.md` (public-facing, every number linked to a committed receipt),
+`PROJECT.json` (the machine-readable card the portfolio consumes), `docs/evidence/` (scan summary,
+exclusion histogram, signal spread, ledger, live-check and test output) and `docs/media/demo.svg`.
+**Nothing may be pushed public until the Aethereum bearer token committed in `.mcp.json`,
+`opencode.json`, `.cursor/mcp.json` and `.vscode/mcp.json` is purged from git history and rotated** —
+it entered at the first commit, so it is in every one of them. That purge is Bruno's to run.
 
 **Only Sprint 10 remains, and every item in it is Bruno's** — installing the launchd job, the
 public/private decision, joining `#inspector-dev`, picking the first candidate, and the adjacent
 writing. The agent does not do any of it.
 
-Owed to Aethereum whenever a session has the MCP tools loaded: `share_intent` for Sprints 0–9,
-`declare_contract` for the `ContributionPolicy`, `Candidate`, queue and segment interfaces, and
-`record_verification` for each sprint gate (evidence is committed under `runs/`).
+**Aethereum sync is paid off** (Sprint D — the MCP tools loaded for the first time). Four contracts
+declared with behavioural conformance specs — `ContributionPolicy (watchlist.json)`, `Candidate`,
+`CANDIDATES.md format`, `ccline segment: oss` — plus seven decisions with their reasons and ten
+sprint-gate verifications. `runs/ledger.jsonl` is now genuinely committed; the rest of `runs/` is
+regenerable and stays local.
 
 Carry forward: Node's `--experimental-strip-types` rejects TypeScript parameter properties · a
 generated document must be a pure function of its input · **read the rate budget from

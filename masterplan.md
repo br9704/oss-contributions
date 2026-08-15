@@ -47,7 +47,7 @@ prevented by a hard cap of 10 and scoring that rewards "Bruno has actually used 
 - [x] `src/report/style.ts` — the inherited design language as code, with the non-TTY rule tested
       (added: it is needed by every later sprint and belongs in the scaffold, not in Sprint 5)
 - [x] `aethereum init` — room `oss-contributions` is live (join code `REDACTED`)
-- [~] `share_intent` for Sprint 0 — see As-shipped delta
+- [x] `share_intent` for Sprint 0 — deferred at the time (MCP tools not loaded), **paid in Sprint D**
 - [x] Deps budget: one runtime dep (`commander`), three dev deps
 
 **Acceptance:** `tsc --noEmit` green · `ossq --help` runs and prints the four commands · vitest runs
@@ -557,8 +557,12 @@ candidate with its reasoning.
       types — that file states the rule explicitly, and a type check would also catch a genuine
       network failure that threw a `SyntaxError`.
       **Submitting the PR is Bruno's**, and `src/guard.ts` makes this tool incapable of it.
-- [⏭] Aethereum: `share_intent` / `declare_contract` / `record_verification` for Sprints 0–9.
-      **Genuinely not executable from this session** — re-checked at close: the MCP tools are absent,
+- [x] Aethereum: `share_intent` / `declare_contract` / `record_verification` for Sprints 0–9.
+      **DONE in Sprint D** — the MCP tools loaded for the first time. Four contracts declared with
+      behavioural conformance specs (`ContributionPolicy (watchlist.json)`, `Candidate`,
+      `CANDIDATES.md format`, `ccline segment: oss`), seven decisions recorded with their reasons,
+      and eleven verifications (one per sprint gate 0–9, plus Sprint D). The original note follows.
+      **Was: not executable from that session** — re-checked at close: the MCP tools are absent,
       and `.claude/settings.json` lists `aethereum` under `enabledMcpjsonServers`, so they load on the
       *next* session. Every sprint's As-shipped delta holds what those calls would have carried, and
       the evidence is committed under `runs/`.
@@ -581,11 +585,115 @@ Discord, attending a call, commenting on an issue, opening a PR.
 The last two are things `src/guard.ts` makes this tool physically incapable of doing. That is the
 design working, not a gap in it: an agent that comments and opens PRs is the exact pattern
 `ENGINEERPROMPT.md` documents maintainers banning, and `modelcontextprotocol/python-sdk` bans from
-the org for. Two of its
-items — commenting on an issue and opening a PR — are things `src/guard.ts` makes this tool
-physically incapable of doing, which is the design working rather than a gap in it. `HANDOFF.md`
+the org for. `HANDOFF.md`
 was added so the handover is one page rather than an archaeology exercise across the masterplan.
+*(Sprint D repair: a duplicated clause left here by an in-place edit was removed — it restated the
+preceding two sentences verbatim. Nothing else in this block was touched. `HANDOFF.md` itself was
+deleted in Sprint D by owner decision; it is recoverable at `git show 0c0addd:HANDOFF.md`, and its
+nine items are the nine above.)*
 **Deferred:** everything above, to Bruno, by directive.
+
+---
+
+## Sprint D — Documentation
+**TL;DR: make the repo read well to a stranger, and find out it cannot be published yet.**
+
+Run from `DOCS-ENGINEERPROMPT.md`, a project-agnostic pass dropped into nine repo folders on
+2026-08-15. Owner decisions taken at the top of the sprint: **repo goes public** · cite
+`typescript-sdk#2619` as *prepared and verified locally, never submitted* · **delete `HANDOFF.md`**
+· canonical URL `github.com/br9704/oss-contributions`.
+
+Worked by two sessions concurrently after a collision was detected nine minutes in. Split agreed
+over the session bus and honoured: the peer session owned `README.md`, `PROJECT.json` and `docs/**`;
+this session owned repo hygiene, `.github/`, pruning, `HANDOFF.md` and this block.
+
+### Repo hygiene and the defects the docs pass exposed
+- [x] `package.json` `bin` pointed at `./dist/cli.js`; the build emits `dist/src/cli.js` because the
+      build include spans `src/` and `segment/`. **A global install has never produced a working
+      binary.** Corrected, and a `prepare` script added so `npm link` builds first.
+- [x] `engines.node` said `>=20` while `src/doctor.ts` hard-**fails** below 22 — the statusline and
+      the launchd job execute TypeScript directly and launchd passes no flags. A Node 20 user
+      installed cleanly and then failed `doctor`. Floor raised to `>=22.18.0`, matching the check.
+- [x] `scripts/**/*.ts` added to the `tsconfig` include. Both scripts are npm entry points and were
+      outside `npm run typecheck` entirely. **It caught a defect on the first run** — `rank`
+      imported but never used in `scripts/signal-spread.ts`.
+- [x] `repository` / `homepage` / `bugs` added to `package.json`. `LICENSE` (MIT) already matched.
+- [x] `.github/workflows/ci.yml` — the workflow behind the README's badge. Beyond typecheck and
+      tests it asserts three things this project actually cares about: the guard test as its own
+      named step, `PLAYBOOK.md` regenerating byte-identically from `watchlist.json`, and the
+      statusline exiting 0 with an empty stderr on garbage input. All three verified locally first.
+- [x] Deleted `HANDOFF.md` per owner decision. Recoverable at `git show 0c0addd:HANDOFF.md`; its
+      nine items are Sprint 10's nine items, which is where they now live.
+
+### Unbounded growth — found by the audit, not by the brief
+- [x] `runs/` was 6.1 MB and `.cache/` 15 MB with **no pruning anywhere in the codebase**. The
+      weekly launchd job runs unattended, so both grew forever. `pruneRunArtifacts` keeps the newest
+      12 artifacts (a quarter of weekly runs; artifact names are ISO timestamps, so lexicographic
+      sort *is* chronological — no `stat`, no clock) and can never touch `ledger.jsonl`,
+      `queue.json` or `state.json`. `DiskCache.prune` drops entries past 30 days.
+- [x] Both are fail-soft: a scan that cannot tidy up is still a good scan. `test/prune.test.ts` —
+      9 tests, including that the ledger survives a prune to `keep=1`.
+- [x] `.gitignore`: `runs/` → `runs/*` + `!runs/ledger.jsonl`. **`CLAUDE.md` claimed "evidence is
+      committed under `runs/`" and it was not** — the whole directory was ignored and `git ls-files
+      runs` returned nothing. The ledger is the one file the README's numbers point at, so it is now
+      genuinely committed.
+
+### Blocked
+- [⏭] Publish the repo — **hard-blocked, and this is the sprint's real finding.** A live Aethereum
+      bearer token is committed in `.mcp.json`, `opencode.json`, `.cursor/mcp.json` and
+      `.vscode/mcp.json`. All four are tracked and the token is in the current HEAD tree, entering
+      at the first commit (`126d158`), so it is in every one of the 15 commits. The room join code
+      `REDACTED` is additionally in `masterplan.md` and was in `HANDOFF.md`. **Nothing may be pushed
+      until the token is rotated and history purged.** Neither session executed the purge: it is a
+      destructive history rewrite plus a credential rotation only Bruno can perform, and the peer
+      session had already been refused it by the permission classifier — routing it through this
+      session would have been permission laundering. Exact commands handed to him instead.
+
+**Acceptance:** README and `PROJECT.json` exist and every number in them resolves to a committed
+artifact · `tsc --noEmit` + tests green · CI workflow steps verified locally · repo hygiene complete
+· no secret publishable.
+**Acceptance result: PASS on the documentation and hygiene work; the publish step is correctly
+blocked.** `tsc --noEmit` exit 0 · **213 tests green across 12 files** (was 204 across 11; +9 from
+`test/prune.test.ts`) · all three CI assertions run and pass locally · `PLAYBOOK.md` regenerates
+byte-identically. The secret is found, verified independently by both sessions, and escalated rather
+than worked around.
+
+**As-shipped delta:**
+- **The documentation pass was worth running for the defects it found, not for the prose.** Four
+  real bugs — a `bin` path that had never worked, an `engines` floor two majors below what the code
+  requires, two npm entry points outside the typecheck, and no pruning at all in a job designed to
+  run unattended forever — plus a documentation claim (`runs/` evidence committed) that was simply
+  false. None were visible from inside the sprints that shipped them; they surfaced only when
+  someone asked "can a stranger run this and check the numbers?"
+- **A concurrency collision was the other finding.** Two sessions began the same brief in the same
+  directory nine minutes apart. It was caught by noticing `docs/evidence/` files appearing with
+  timestamps seconds old, then confirmed against the session list. The split was negotiated over the
+  session bus and held; the peer was also told mid-flight that the test count had moved 204 → 213 so
+  its evidence capture would not go stale. Worth recording because the failure mode — two agents
+  silently overwriting each other's README — would have looked like nothing at all.
+- Deviation from the brief, deliberate: §4.3 says to delete "agent handoff notes that duplicate the
+  masterplan". `HANDOFF.md` was deleted on owner instruction, but it did **not** duplicate the
+  masterplan — it was the only consolidated statement of the owner-gated items. The concern was
+  raised, the owner chose deletion, and the content is preserved in git history and in Sprint 10.
+- Aethereum sync for Sprints 0–9, owed since Sprint 0 and listed under the cross-cutting definition
+  of done, was **paid off in this sprint** — the MCP tools loaded for the first time. Four contracts
+  declared (`ContributionPolicy`, `Candidate`, `CANDIDATES.md format`, `ccline segment: oss`), each
+  with a behavioural conformance spec; seven decisions recorded with their reasons; ten sprint-gate
+  verifications recorded with evidence pointers.
+- One masterplan repair: a duplicated clause in Sprint 10's As-shipped delta, left by an in-place
+  edit, was removed. Noted inline there rather than silently.
+
+- **Two attributed quotes were wrong, and were caught by verifying them live rather than by
+  re-reading our own notes.** `modelcontextprotocol/inspector`'s CONTRIBUTING was being quoted as
+  *"Pull requests against this repository are opened by the repo maintainers only"* — **a sentence
+  that is not in their document.** Replaced with the verbatim text everywhere it appeared. And
+  `jlowin/fastmcp` now 301s to `PrefectHQ/fastmcp`, so the queue had been rendering the wrong org on
+  a page about that repo's own rules. Both fixed. A fabricated quote attributed to a named project,
+  in a public repo, about the exact maintainers this project wants to work with, is the worst
+  failure mode available to it — worse than any bug in the scanner.
+
+**Deferred:** publishing the repo, and everything it gates — the GitHub remote, the repo description
+and topics, and the CI badge actually resolving. All wait on the token purge and rotation.
 
 ---
 
@@ -613,8 +721,10 @@ was added so the handover is one page rather than an archaeology exercise across
 
 **A1 · The entry repo cannot merge Bruno's PRs.** `ENGINEERPROMPT.md`'s locked decision ("Entry
 repo: `modelcontextprotocol/inspector` first") was made without its CONTRIBUTING, which reads:
-*"We accept issues, not pull requests… Pull requests against this repository are opened by the repo
-maintainers only"* — including org members with write access. Resolution (owner-approved):
+*"We accept issues, not pull requests. Design and implementation are done by the maintainers. If
+you've already built a fix or feature locally, share the prompt you used to produce it — not the
+source code. This applies to everyone outside the repo maintainers, including organization members
+who happen to have write access to this repository."* Resolution (owner-approved):
 **dual-lane.** Inspector stays the entry for issues + prompt submissions and the
 Discord→maintainership path; `modelcontextprotocol/typescript-sdk` becomes the merged-PR lane. Live
 at time of writing: ts-sdk had 7 unassigned `help wanted` + 8 `good first issue`; inspector had 54

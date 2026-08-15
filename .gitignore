@@ -1,7 +1,26 @@
 node_modules/
 dist/
 .cache/
-runs/
+
+# Raw scan artifacts are large (~720KB each) and regenerable, so they stay local.
+# The ledger is the exception: one line per scan, appended and never rewritten,
+# it is the evidence every number in the README points at.
+runs/*
+!runs/ledger.jsonl
 *.log
 .DS_Store
 .claude/settings.local.json
+
+# Personal briefs, not project documentation. They carry career framing, private
+# project paths and cross-project references that must not go public.
+DOCS-ENGINEERPROMPT.md
+TODO-BRUNO.md
+
+# Defensive — none of these exist today, but the repo is about to take outside eyes.
+.env
+.env.*
+*.pem
+*.key
+
+# Personal career brief, not project documentation.
+ENGINEERPROMPT.md

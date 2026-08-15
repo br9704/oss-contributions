@@ -1,0 +1,42 @@
+$ npm run live-check          # scripts/live-check.ts, 2026-08-15, Node v24.12.0
+
+> gh token found
+> modelcontextprotocol/inspector                   62 open issues
+> modelcontextprotocol/typescript-sdk              38 open issues +more
+> modelcontextprotocol/python-sdk                  34 open issues +more
+> modelcontextprotocol/servers                     25 open issues +more
+> jlowin/fastmcp                                   84 open issues +more
+> vercel/ai                                        11 open issues +more
+> mastra-ai/mastra                                 30 open issues +more
+> continuedev/continue                             45 open issues +more
+> browserbase/stagehand                            13 open issues +more
+> pydantic/pydantic-ai                             64 open issues +more
+> block/goose                                      39 open issues +more
+> NirDiamant/agents-towards-production              7 open issues
+
+> wall clock            13.1s
+> governor counted      12 core requests
+> budget spent (hdrs)   13
+> 304 Not Modified      0 (free — they do not consume budget)
+> core remaining        4941/5000
+> backoffs              0
+> failures              0
+> PASS
+
+Notes on reading this
+---------------------
+`budget spent (hdrs)` is derived from the `x-ratelimit-*` headers on the responses
+themselves, not from GitHub's `/rate_limit` endpoint. The endpoint was measured on
+2026-08-14 to be a lagging view: it reported `remaining: 4810 / used: 190` and did
+not move across a dozen real requests while the headers on those same responses
+decremented correctly. The comment block at the top of `scripts/live-check.ts`
+records this.
+
+`governor counted 12` against `budget spent 13` is the acceptance criterion — the
+governor's own request count must be accounted for by the header-derived budget
+delta, within 2. The extra unit is the token-check request.
+
+`304 Not Modified 0` here, where the 2026-08-14 run saw 11 of 12: the issue lists
+had genuinely changed in the day between runs, so every conditional request was
+answered with a fresh body. A 304 costs no budget; that is what makes the weekly
+re-scan nearly free when nothing has moved.

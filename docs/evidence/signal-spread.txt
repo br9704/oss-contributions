@@ -1,0 +1,47 @@
+$ npm run signal-spread       # scripts/signal-spread.ts, over the 2026-08-15 cold run
+
+pool: 594 candidates
+  stack    4 distinct values · most common 24pts = 50% of pool
+  lane     2 distinct values · most common 25pts = 90% of pool
+  fresh   21 distinct values · most common  0pts = 35% of pool
+  quiet    4 distinct values · most common  9pts = 48% of pool
+  repro    2 distinct values · most common 12pts = 67% of pool
+  uses     2 distinct values · most common  0pts = 62% of pool
+  engage   6 distinct values · most common  4pts = 32% of pool
+  gate     2 distinct values · most common  0pts = 91% of pool
+score spread: min 54 p25 77 p50 88 p75 100 max 125
+
+What this measures, and why it is measured on the pool
+------------------------------------------------------
+A signal that awards the same number of points to almost every candidate is not a
+signal, it is a constant with a weight attached. This script computes, for each of
+the eight signals, how many distinct values it produces across the whole scanned
+pool and what fraction of the pool sits in its most common bucket.
+
+It is deliberately run against the pool, never the queue. The top ten score high by
+construction, so every signal looks saturated there. Both of the dead signals found
+in Sprint 8 are invisible from the queue.
+
+Before tuning:
+  quiet   `comments < 3` awarded full marks to 81% of the pool. Regraded to
+          0 comments full · 1-2 at 60% · 3-5 at 25% · 6+ nothing. Now 48%.
+  stack   the MCP keyword list contained "tool", "prompt" and "resource" — words in
+          nearly every issue in an MCP repo — so the heaviest signal in the system
+          (30 points) fired almost universally. Replaced with wire-protocol
+          vocabulary: server/discover, tools/call, _meta, streamable http, jsonrpc.
+
+`lane` at 90% and `gate` at 91% are near-constants that were kept on purpose, which
+is not the same as being missed. Ten of the twelve repos have a PR lane, so `lane`
+rarely varies — but the two lanes print side by side with their scores, and without
+it those numbers would not be comparable. `gate` fires rarely because the labels it
+reads (`prs welcome`, `help wanted`) are rare, and when it does fire it is the most
+actionable fact about a candidate. Both are documented as such in
+`src/score/signals.ts` rather than left as silent noise.
+
+Stability across runs
+---------------------
+The same measurement over the previous day's pool of 603: stack 50%, lane 91%,
+fresh 34%, quiet 48%, repro 66%, uses 63%, engage 34%, gate 91%, spread
+min 54 p25 77 p50 88 p75 99 max 125. The distribution barely moves day to day even
+though roughly 1.5% of the pool turns over, which is the behaviour you want from a
+scorer — it is measuring the shape of the repos, not the weather.

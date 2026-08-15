@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="990" height="520" viewBox="0 0 990 520" font-family="ui-monospace, SFMono-Regular, Menlo, DejaVu Sans Mono, Consolas, monospace" font-size="14">
+  <title>ossq queue — the review queue for 2026-08-15</title>
+  <desc>Real captured output of `ossq queue`: 10 candidates from 594 considered, split into a PR lane of 7 and an issue lane of 3, each with its score, the repo it came from, and the one rule that would get it closed. The last line before the footer is a live policy-drift warning: python-sdk changed its CONTRIBUTING between scans.</desc>
+  <rect width="990" height="520" fill="#0d1117"/>
+  <g fill="#c9d1d9" xml:space="preserve">
+    <text x="24" y="40"><tspan fill="#6e7681">$</tspan> ossq queue</text>
+
+    <text x="24" y="80"><tspan fill="#6e7681">&gt;</tspan> <tspan fill="#3fb950">10</tspan> candidates from 594 considered · scanned 2026-08-15 09:06</text>
+
+    <text x="24" y="120" fill="#f0f6fc" font-weight="bold">PR LANE — a merged pull request is reachable</text>
+    <text x="24" y="140" fill="#30363d">────────────────────────────────────────────────────────────────────────────────────────────────</text>
+    <text x="24" y="160">   1. [████████] <tspan fill="#3fb950">125</tspan>  [v2] Tasks extension: tools/call rejects Cr…  <tspan fill="#6e7681">typescript-sdk#2637</tspan></text>
+    <text x="24" y="180">   2. [████████] <tspan fill="#3fb950">125</tspan>  [v2] No supported way to emit Mcp-Param-* h…  <tspan fill="#6e7681">typescript-sdk#2639</tspan></text>
+    <text x="24" y="200">   3. [████████] <tspan fill="#3fb950">119</tspan>  server-filesystem: create_directory does no…  <tspan fill="#6e7681">servers#4629</tspan></text>
+    <text x="24" y="220">   4. [████████] <tspan fill="#3fb950">118</tspan>  saveGraph() in src/memory uses non-atomic f…  <tspan fill="#6e7681">servers#4614</tspan></text>
+    <text x="24" y="240">   5. [███████░] <tspan fill="#3fb950">109</tspan>  streamable_http (legacy mode): early respon…  <tspan fill="#6e7681">python-sdk#3281        disclosure required</tspan></text>
+    <text x="24" y="260">   6. [███████░] <tspan fill="#3fb950">108</tspan>  OAuthClientProvider._initialize() breaks tr…  <tspan fill="#6e7681">python-sdk#3250        disclosure required</tspan></text>
+    <text x="24" y="280">   7. [███████░] <tspan fill="#3fb950">102</tspan>  Server-level mcp.enable() / mcp.disable() d…  <tspan fill="#6e7681">fastmcp#4788           no claiming comments</tspan></text>
+
+    <text x="24" y="320" fill="#f0f6fc" font-weight="bold">ISSUE LANE — the contribution is the issue</text>
+    <text x="24" y="340" fill="#30363d">────────────────────────────────────────────────────────────────────────────────────────────────</text>
+    <text x="24" y="360">   1. [████████] <tspan fill="#3fb950">121</tspan>  Integration suite exits non-zero on two unh…  <tspan fill="#6e7681">inspector#1973         issue only — no PR</tspan></text>
+    <text x="24" y="380">   2. [████████] <tspan fill="#3fb950">120</tspan>  Resource template UI does not support RFC 6…  <tspan fill="#6e7681">inspector#1919         issue only — no PR</tspan></text>
+    <text x="24" y="400">   3. [███████░] <tspan fill="#3fb950">116</tspan>  @ai-sdk/harness: no sandbox-independent ses…  <tspan fill="#6e7681">ai#18939</tspan></text>
+
+    <text x="24" y="440"><tspan fill="#6e7681">&gt;</tspan> modelcontextprotocol/python-sdk changed its contribution rules — re-read before acting</text>
+    <text x="24" y="464"><tspan fill="#6e7681">&gt;</tspan> this tool found these; it acted on none of them</text>
+  </g>
+</svg>

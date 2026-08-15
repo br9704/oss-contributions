@@ -1,0 +1,51 @@
+$ npx tsc --noEmit
+TSC_EXIT=0
+
+$ npm test
+
+> ossq@0.1.0 test
+> vitest run
+
+ RUN  v2.1.9 /Users/brunojaamaa/Desktop/oss-contributions
+
+ ✓ test/style.test.ts     (8 tests)   2ms
+ ✓ test/guard.test.ts     (23 tests)  3ms
+ ✓ test/templates.test.ts (13 tests)  3ms
+ ✓ test/segment.test.ts   (12 tests)  8ms
+ ✓ test/prune.test.ts     (9 tests)   16ms
+ ✓ test/candidate.test.ts (26 tests)  4ms
+ ✓ test/doctor.test.ts    (13 tests)  13ms
+ ✓ test/policy.test.ts    (22 tests)  5ms
+ ✓ test/scan.test.ts      (7 tests)   11ms
+ ✓ test/queue.test.ts     (22 tests)  4ms
+ ✓ test/github.test.ts    (25 tests)  7ms
+ ✓ test/score.test.ts     (33 tests)  15ms
+
+ Test Files  12 passed (12)
+      Tests  213 passed (213)
+   Duration  300ms
+
+Captured 2026-08-15 on Node v24.12.0. The suite makes zero network calls — the
+GitHub client is exercised against stubs, and `test/guard.test.ts` asserts the
+network-call counter stays at zero for the paths that must never touch it.
+
+The three test files that carry the load-bearing invariants:
+
+  test/guard.test.ts     23 tests. Every non-GET method, every non-GitHub host,
+                         every shape of `gh` command that would write. If this
+                         file fails, nothing else in the project matters.
+  test/policy.test.ts    22 tests, including the one that regenerates PLAYBOOK.md
+                         from watchlist.json and compares it byte-for-byte with
+                         the committed file, so the docs cannot drift from the
+                         data the scanner actually reads.
+  test/templates.test.ts 13 tests that derive each repo's requirements from
+                         watchlist.json and assert the contribution templates
+                         carry them in prose — a disclosure requirement that
+                         quietly falls out of a template is a tool actively
+                         misleading its user.
+
+An earlier capture of this file, on 2026-08-15 a few minutes before this one,
+read 204 tests across 11 files. The difference is test/prune.test.ts: `ossq scan`
+now prunes its own output, keeping the newest 12 run artifacts and dropping cache
+entries older than 30 days. Before that, the weekly job grew runs/ and .cache/
+forever — measured at 6.1MB and 22MB when the pruning was added.

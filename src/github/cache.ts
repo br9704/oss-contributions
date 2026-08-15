@@ -7,8 +7,16 @@
  * being taken on trust.
  */
 import { createHash } from "node:crypto";
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, readdirSync, unlinkSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
+
+/**
+ * Cache entries older than this are dropped on the next scan. The cache is
+ * keyed by URL and an issue list URL is re-fetched every run, so anything this
+ * old belongs to a repo or a page that no longer exists — it will never be read
+ * again, and the weekly job would otherwise grow `.cache/` forever.
+ */
+export const CACHE_MAX_AGE_MS = 30 * 24 * 60 * 60 * 1000;
 
 export interface CacheEntry {
   readonly url: string;
@@ -57,5 +65,42 @@ export class DiskCache {
   /** True when a cached entry is younger than `maxAgeMs`. */
   isFresh(entry: CacheEntry | undefined, maxAgeMs: number, now: number): entry is CacheEntry {
     return entry !== undefined && now - entry.fetchedAt < maxAgeMs;
+  }
+
+  /**
+   * Drops entries older than `maxAgeMs` and returns how many were removed.
+   *
+   * Same rule as the rest of this class: failing to prune is not failing. An
+   * entry that cannot be read is unreadable to `get` too, so it is dropped
+   * rather than kept forever.
+   */
+  prune(maxAgeMs: number = CACHE_MAX_AGE_MS, now: number = Date.now()): number {
+    let names: string[];
+    try {
+      names = readdirSync(this.#dir);
+    } catch {
+      return 0;
+    }
+
+    let removed = 0;
+    for (const name of names) {
+      if (!name.endsWith(".json")) continue;
+      const path = resolve(this.#dir, name);
+      let stale: boolean;
+      try {
+        const entry = JSON.parse(readFileSync(path, "utf8")) as CacheEntry;
+        stale = !(typeof entry.fetchedAt === "number") || now - entry.fetchedAt >= maxAgeMs;
+      } catch {
+        stale = true;
+      }
+      if (!stale) continue;
+      try {
+        unlinkSync(path);
+        removed += 1;
+      } catch {
+        // Keep it. Not an error.
+      }
+    }
+    return removed;
   }
 }

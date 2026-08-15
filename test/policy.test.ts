@@ -63,7 +63,7 @@ describe("the lane model — the finding that changed the brief", () => {
   });
 
   it("records that fastmcp forbids claiming comments", () => {
-    const fastmcp = findPolicy(watchlist, "jlowin/fastmcp");
+    const fastmcp = findPolicy(watchlist, "PrefectHQ/fastmcp");
     expect(fastmcp?.claimComments).toBe("forbidden");
     expect(fastmcp?.labelRules.find((l) => l.label === "prs welcome")?.action).toBe("skips-gate");
   });

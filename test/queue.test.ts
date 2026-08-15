@@ -13,7 +13,7 @@ const watchlist = loadWatchlist();
 const inspector = findPolicy(watchlist, "modelcontextprotocol/inspector")!;
 const sdk = findPolicy(watchlist, "modelcontextprotocol/typescript-sdk")!;
 const servers = findPolicy(watchlist, "modelcontextprotocol/servers")!;
-const fastmcp = findPolicy(watchlist, "jlowin/fastmcp")!;
+const fastmcp = findPolicy(watchlist, "PrefectHQ/fastmcp")!;
 const pythonSdk = findPolicy(watchlist, "modelcontextprotocol/python-sdk")!;
 const vercel = findPolicy(watchlist, "vercel/ai")!;
 

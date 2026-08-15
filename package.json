@@ -5,13 +5,14 @@
   "description": "Finds and triages OSS contribution candidates into a review queue. Never writes to GitHub.",
   "type": "module",
   "bin": {
-    "ossq": "./dist/cli.js"
+    "ossq": "./dist/src/cli.js"
   },
   "engines": {
-    "node": ">=20"
+    "node": ">=22.18.0"
   },
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
+    "prepare": "npm run build",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
@@ -28,6 +29,14 @@
   ],
   "author": "Bruno Jaamaa",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/br9704/oss-contributions.git"
+  },
+  "homepage": "https://github.com/br9704/oss-contributions#readme",
+  "bugs": {
+    "url": "https://github.com/br9704/oss-contributions/issues"
+  },
   "dependencies": {
     "commander": "^12.1.0"
   },

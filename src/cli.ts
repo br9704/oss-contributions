@@ -22,7 +22,7 @@ import { Style } from "./report/style.ts";
 import { appendLedger, loadQueue, queueAgeHours, saveQueue } from "./queue/store.ts";
 import { renderQueue } from "./queue/write.ts";
 import { rank } from "./score/index.ts";
-import { writeRunArtifact } from "./scan/artifact.ts";
+import { pruneRunArtifacts, writeRunArtifact } from "./scan/artifact.ts";
 import { scan } from "./scan/scan.ts";
 import { loadState, saveState, statePath } from "./scan/state.ts";
 
@@ -48,9 +48,10 @@ program
 
     const watchlist = loadWatchlist();
     const state = loadState(statePath(root));
+    const cache = new DiskCache(resolve(root, ".cache"));
     const client = new GitHubClient({
       token: await ghToken(),
-      cache: new DiskCache(resolve(root, ".cache")),
+      cache,
       ...(opts.cache === false ? { cacheMaxAgeMs: 0 } : {}),
     });
 
@@ -64,6 +65,12 @@ program
 
     saveState(statePath(root), state);
     writeRunArtifact(root, result);
+
+    // The weekly job runs unattended, so nothing here is allowed to grow
+    // without bound. Both prunes are fail-soft and run after the artifact is
+    // safely on disk.
+    const prunedRuns = pruneRunArtifacts(root);
+    const prunedCache = cache.prune();
 
     const now = new Date();
     const queue = rank({ candidates: result.candidates, watchlist, now });
@@ -92,6 +99,9 @@ program
       say(`linked-PR resolved  ${result.linkedPRChecked} · ${result.contested} contested dropped`);
       if (result.duplicates > 0) say(`duplicates collapsed ${result.duplicates}`);
       say(`requests            ${result.requests.core} core · ${result.requests.search} search`);
+      if (prunedRuns.length > 0 || prunedCache > 0) {
+        say(`pruned              ${prunedRuns.length} run artifacts · ${prunedCache} cache entries`);
+      }
       say(`wrote ${BRAND.queueFile}`);
     }
   });

@@ -16,7 +16,7 @@ closed PRs, so every candidate is routed to a lane and carries its repo's rules.
 |---|---|---|
 | PR | a merged pull request | `modelcontextprotocol/typescript-sdk`, `modelcontextprotocol/python-sdk`, `modelcontextprotocol/servers`, `mastra-ai/mastra`, `continuedev/continue`, `browserbase/stagehand`, `NirDiamant/agents-towards-production` |
 | Issue | an issue or prompt submission a maintainer ships | `modelcontextprotocol/inspector`, `vercel/ai`, `block/goose` |
-| Both | depends on the issue's labels | `jlowin/fastmcp`, `pydantic/pydantic-ai` |
+| Both | depends on the issue's labels | `PrefectHQ/fastmcp`, `pydantic/pydantic-ai` |
 
 ## Tier 1 — MCP-ecosystem identity
 
@@ -165,7 +165,7 @@ closed PRs, so every candidate is routed to a lane and carries its repo's rules.
 
 *Source: [CONTRIBUTING.md](https://github.com/modelcontextprotocol/servers/blob/main/CONTRIBUTING.md) · verified 2026-08-14 · re-verify after 45 days*
 
-### `jlowin/fastmcp`
+### `PrefectHQ/fastmcp`
 
 **A great issue is the contribution. Never comment to claim work — `prs welcome` is the only open PR door.**
 
@@ -199,7 +199,7 @@ closed PRs, so every candidate is routed to a lane and carries its repo's rules.
 - Assignment is a two-way commitment — you must be able to explain any part of your diff or they unassign you.
 - "A good AI-assisted contribution is indistinguishable from a good human one. A bad one is obvious."
 
-*Source: [CONTRIBUTING.md](https://github.com/jlowin/fastmcp/blob/main/CONTRIBUTING.md) · verified 2026-08-14 · re-verify after 45 days*
+*Source: [CONTRIBUTING.md](https://github.com/PrefectHQ/fastmcp/blob/main/CONTRIBUTING.md) · verified 2026-08-14 · re-verify after 45 days*
 
 ## Tier 2 — stack fit
 
@@ -407,9 +407,9 @@ closed PRs, so every candidate is routed to a lane and carries its repo's rules.
 
 Kept here so the reasoning isn't lost and nobody re-adds them.
 
-- **`mlabonne/llm-course`** — 81.6k stars but 3 all-time contributors, no CONTRIBUTING.md and no push since Feb 2026. It is a personal curriculum, not a community project — the only realistic contribution is a link addition, which is the star-farming pattern to avoid. Excellent learning material; useless as a contribution target. *(verified 2026-08-14)*
-- **`microsoft/autogen`** — 60k stars but abandoned since Apr 2026. Contributions to a dead repo signal nothing. *(verified 2026-08-14)*
-- **`punkpeye/awesome-mcp-servers`** — Link-list additions read as star-farming, and adding one's own projects to awesome lists is explicitly on the do-not-do list. *(verified 2026-08-14)*
+- **`mlabonne/llm-course`** — Outside scope: a curriculum repository with no CONTRIBUTING.md, where the contribution shape available is adding a link. This project does not make link-addition contributions, so there is no fit here — which is a statement about our scope, not about the repository. *(verified 2026-08-14)*
+- **`microsoft/autogen`** — Outside scope at the time of reading: no commits within the freshness window this project requires, so a contribution would have no active review path. Worth re-checking before any future scan rather than treating as permanent. *(verified 2026-08-14)*
+- **`punkpeye/awesome-mcp-servers`** — Outside scope: a link-list repository, where the only contribution shape is adding an entry. Adding one's own projects to awesome lists is on this project's own do-not-do list, so there is nothing here it would act on. *(verified 2026-08-14)*
 
 ---
 

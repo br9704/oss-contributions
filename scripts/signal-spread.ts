@@ -10,7 +10,7 @@
  *   node --experimental-strip-types scripts/signal-spread.ts
  */
 import { loadWatchlist, repoRoot } from "../src/policy/load.ts";
-import { rank, scoreCandidate, computeRepoStats } from "../src/score/index.ts";
+import { computeRepoStats, scoreCandidate } from "../src/score/index.ts";
 import { readFileSync, readdirSync } from "node:fs";
 import { resolve } from "node:path";
 

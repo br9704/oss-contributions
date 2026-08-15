@@ -1,0 +1,124 @@
+{
+  "schema": 1,
+  "slug": "ossq",
+  "name": "OSSQ",
+  "oneLiner": "Triages 603 open issues into a 10-item review queue, and cannot write to GitHub",
+  "status": "shipped",
+  "role": "SOLO BUILD",
+  "year": "2026",
+  "updated": "2026-08-15",
+  "links": {
+    "github": "https://github.com/br9704/oss-contributions",
+    "live": null,
+    "npm": null,
+    "huggingface": null,
+    "appstore": null
+  },
+  "stack": ["typescript", "node", "vitest", "commander", "github-rest-api", "launchd", "ccline"],
+  "metrics": [
+    {
+      "value": "603 → 10",
+      "label": "candidates considered, then shortlisted",
+      "source": "docs/evidence/scan-summary.json"
+    },
+    {
+      "value": "62%",
+      "label": "of GitHub's issue endpoint is pull requests (1425 of 2282)",
+      "source": "docs/evidence/exclusions.json"
+    },
+    {
+      "value": "23",
+      "label": "tests holding the never-write guard",
+      "source": "docs/evidence/test-run.txt"
+    },
+    {
+      "value": "0",
+      "label": "API requests for a repeat scan, against 76 cold",
+      "source": "docs/evidence/ledger.jsonl"
+    },
+    {
+      "value": "81% → 48%",
+      "label": "pool share of the top scoring bucket, after a dead signal was measured and regraded",
+      "source": "docs/evidence/signal-spread.txt"
+    }
+  ],
+  "headline": {
+    "claim": "It reads GitHub every Monday and produces a shortlist a human acts on — it has never opened a PR, filed an issue or posted a comment, and a single guarded choke point plus 23 tests make it incapable of doing so.",
+    "source": "README.md#verification"
+  },
+  "honest": "The ranking heuristic has never been validated against outcomes: no queued candidate has yet become a merged PR or a maintainer-shipped fix, so there is no evidence a score of 125 predicts anything. Maintainer responsiveness is approximated by a comment-count proxy that counts non-maintainer noise, two of the eight signals are near-constants kept deliberately for comparability, and the watchlist is twelve hand-curated repos scored against one person's skills rather than a general-purpose recommender.",
+  "media": {
+    "hero": "docs/media/demo.svg",
+    "demo": "docs/media/demo.svg",
+    "diagram": null
+  },
+  "built": {
+    "audit": "Reading the target repos' live CONTRIBUTING files broke the brief's first locked decision: the named entry repo, modelcontextprotocol/inspector, accepts no pull requests from anyone outside the maintainer team, and two more of the five targets preferred a high-quality issue to a patch.",
+    "repaired": [
+      "Freshness scored from max(firstSeenAt, createdAt), which described a five-month-old issue as surfaced within the last week; it now measures from createdAt only",
+      "One page per repo produced 3 candidates from vercel/ai because 62% of the issues endpoint is pull requests; adaptive pagination toward non-PR issues took the run from 332 to 604",
+      "The first live queue was 7 of 7 candidates from a single repo, since most signals are repo-level and ties broke alphabetically; a per-repo cap of 2 fixed it",
+      "The rate-limit measurement was reading a 304 replay of its own earlier response, so it was comparing the budget against a cached copy of itself",
+      "PLAYBOOK.md generation stamped staleness marks into the file, making the output time-dependent and the drift test calendar-sensitive rather than drift-sensitive",
+      "RepoScan.error was declared and never populated, so a repo whose fetch failed reported 0 kept — indistinguishable from a repo with no open issues"
+    ],
+    "measured": [
+      "GitHub's issues endpoint returned 1425 pull requests among 2282 fetched items, 62%",
+      "A full 12-repo scan costs 76 core requests cold and 0 warm; conditional requests make the weekly re-scan free",
+      "search/issues trips a secondary rate limit after ~3 calls at 4s spacing while core REST sat at 4997/5000, which inverted the architecture to core-first",
+      "The /rate_limit endpoint is a lagging view: it reported remaining 4810 and did not move across a dozen real requests while x-ratelimit-* headers on the same responses decremented correctly",
+      "issues.atom returns HTTP 406 on every repo tested, so the documented zero-auth fallback is dead and a token is effectively required",
+      "Two of eight scoring signals were constants wearing a weight: 'few comments' awarded full marks to 81% of the pool, and the MCP keyword list matched almost every issue in an MCP repo",
+      "Measuring signal spread on the queue finds neither dead signal — the top ten score high by construction, so the measurement runs over the whole pool"
+    ],
+    "decisions": [
+      {
+        "what": "The never-write rule is a module, not a prompt",
+        "why": "src/guard.ts is a choke point every request passes through: non-GET methods throw, non-GitHub hosts throw, gh runs from a read-only allowlist, and gh api with field flags is refused because -f silently makes it a POST. An instruction can be forgotten or overridden; 23 tests cannot."
+      },
+      {
+        "what": "Dual-lane routing instead of one PR funnel",
+        "why": "In 2026 the highest-value contribution to several target repos is not a patch. inspector accepts issues only and opens its own PRs; vercel/ai credits issue authors with co-authorship on the fix. A single funnel would have aimed every candidate at a door that is closed."
+      },
+      {
+        "what": "Policy is validated data that generates its own documentation",
+        "why": "PLAYBOOK.md is generated from watchlist.json and a test compares it byte-for-byte, so documentation cannot drift from what the scanner enforces. Getting a repo's rules wrong is what gets a contribution closed on sight."
+      },
+      {
+        "what": "Core REST plus conditional requests first, search API last",
+        "why": "Measured, not assumed: search tripped a secondary rate limit after roughly three calls while core sat at 4997/5000. Search is a throttled supplement that returns degraded:true rather than throwing, so it can never take down a scan."
+      },
+      {
+        "what": "An unknown linked-PR status stays unknown",
+        "why": "Guessing 'no PR references this' would promote a contested issue to the top of the queue, which is the worst failure this tool has. Only a confirmed open PR causes a drop."
+      },
+      {
+        "what": "Cap the queue at 10, reserve 3 slots for the issue lane, allow at most 2 per repo",
+        "why": "Volume is the spam signal the whole project exists to avoid. PR-lane candidates score higher by construction, so without a floor the scoring would have quietly undone the dual-lane decision."
+      }
+    ]
+  },
+  "ownerGated": [
+    "install the weekly launchd job (./scripts/launchd/install.sh — dry-run verified, plist lints clean)",
+    "wire the ccline statusline segment into Claude Code settings (conflicts with two statuslines already in use)",
+    "join the MCP Contributor Discord and post in #inspector-dev (introduction drafted, kept out of the published tree)",
+    "attend an MCP community call at meet.modelcontextprotocol.io",
+    "submit the prepared fix for modelcontextprotocol/typescript-sdk#2619 (reproduced from source, 9 tests written failing first, that project's client suite 785 to 794 passing; the tool cannot submit it)",
+    "purge the committed Aethereum bearer token from git history and rotate it before the repo is pushed public"
+  ],
+  "github": {
+    "description": "Finds and triages OSS contribution candidates into a weekly review queue. Never writes to GitHub — enforced by a guard module and 23 tests.",
+    "topics": [
+      "open-source",
+      "contributions",
+      "github-api",
+      "triage",
+      "cli",
+      "typescript",
+      "mcp",
+      "developer-tools",
+      "ai-safety"
+    ]
+  },
+  "masterplan": "masterplan.md"
+}

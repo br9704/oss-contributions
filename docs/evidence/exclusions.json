@@ -1,0 +1,28 @@
+{
+  "note": "Every reason an issue fetched from the GitHub REST API was dropped before scoring, across the cold run of 2026-08-15T09:06:46.666Z. Grouped from the per-repo exclusion lists in the raw artifact. 2287 fetched - 1693 excluded = 594 considered.",
+  "artifact": "runs/2026-08-15T09-06-46-666Z.json",
+  "fetched": 2287,
+  "excluded": 1693,
+  "considered": 594,
+  "byReason": [
+    { "n": 1430, "reason": "is a pull request" },
+    { "n": 195, "reason": "already assigned — someone is on it" },
+    { "n": 22, "reason": "labelled `status: needs approval` — not yet approved; a PR against it is auto-closed" },
+    { "n": 19, "reason": "labelled `status: needs triage` — not yet approved; a PR against it is auto-closed" },
+    { "n": 13, "reason": "an open PR already references it — contested" },
+    { "n": 9, "reason": "labelled `ready for work` — triaged and reserved for a maintainer to pick up" },
+    { "n": 3, "reason": "labelled `v1` — legacy; security fixes only" },
+    { "n": 1, "reason": "labelled `waiting on sdk` — blocked upstream on an SDK release" },
+    { "n": 1, "reason": "labelled `waiting on submitter` — blocked on the reporter, not on us" }
+  ],
+  "whatEachOneIs": {
+    "is a pull request": "GitHub's /issues endpoint returns pull requests as issues. 63% of everything fetched. This is why the scanner paginates toward a target of non-PR issues rather than pulling a fixed page count: one page of vercel/ai yielded 3 candidates, four pages yielded 39.",
+    "already assigned — someone is on it": "Both `assignee` and `assignees` are checked. Concentrated in repos that assign heavily — block/goose keeps 10 of 200 fetched.",
+    "labelled `status: needs approval` / `status: needs triage`": "mastra-ai/mastra auto-closes a PR opened against an issue still carrying either label. Dropping them is the policy data doing its job — 41 of its 200 fetched items.",
+    "an open PR already references it — contested": "Resolved through the timeline endpoint (cross-referenced, source PR still open), bounded by --linked-pr-budget. Only a confirmed open PR causes a drop; unknown stays unknown, because promoting a contested issue to the top of the queue is the worst failure this tool has."
+  },
+  "comparisonWithPreviousDay": {
+    "note": "The 2026-08-14 run, for reference: 2282 fetched, 1679 excluded, 603 considered, of which 1425 were pull requests and 17 were contested. Day-to-day movement of this size is normal — issues open, close, and get assigned.",
+    "artifact": "runs/2026-08-14T13-12-35-437Z.json"
+  }
+}

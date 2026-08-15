@@ -21,7 +21,7 @@ const watchlist = loadWatchlist();
 const inspector = findPolicy(watchlist, "modelcontextprotocol/inspector")!;
 const sdk = findPolicy(watchlist, "modelcontextprotocol/typescript-sdk")!;
 const vercel = findPolicy(watchlist, "vercel/ai")!;
-const fastmcp = findPolicy(watchlist, "jlowin/fastmcp")!;
+const fastmcp = findPolicy(watchlist, "PrefectHQ/fastmcp")!;
 const goose = findPolicy(watchlist, "block/goose")!;
 
 function candidate(over: Partial<Candidate> = {}): Candidate {
