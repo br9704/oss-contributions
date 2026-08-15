@@ -9,6 +9,8 @@ git clone https://github.com/br9704/oss-contributions && cd oss-contributions
 npm install && npm run ossq -- scan     # requires gh auth login, Node >= 22.18
 ```
 
+Case study: [brunojaamaa.dev/projects/oss-contributions](https://brunojaamaa.dev/projects/oss-contributions)
+
 | | | |
 |---|---|---|
 | **594** candidates considered, **10** queued | one weekly scan of 12 repos | [`scan-summary.json`](docs/evidence/scan-summary.json) |
