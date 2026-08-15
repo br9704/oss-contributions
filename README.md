@@ -206,13 +206,14 @@ $ npm run ossq -- doctor
   ok    gh token         present, read from the gh keyring at scan time
   ok    node             v24.12.0 — strips types without a flag
   ok    policies         12 repos, all within their re-verify window
-  ok    queue            10 candidates, scanned 19h ago (7 PR lane, 3 issue lane)
+  ok    queue            10 candidates, scanned 0h ago (7 PR lane, 3 issue lane)
   ok    CANDIDATES.md    present
   warn  weekly job       not installed — run `./scripts/launchd/install.sh` (owner-gated; the agent does not install it)
   ok    ccline segment   ccline-cli resolvable — `segment/ccline.mjs` can render
   ok    cache            warm — conditional requests make a re-scan nearly free
 
-> last scan 2026-08-14 13:18 queued 10
+> last scan 2026-08-15 09:06 queued 10
+> warns above
 ```
 
 `doctor` exits 0 on warnings and 1 only on failures: a fresh clone legitimately has no queue and no

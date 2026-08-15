@@ -2,7 +2,7 @@
   "schema": 1,
   "slug": "ossq",
   "name": "OSSQ",
-  "oneLiner": "Triages 603 open issues into a 10-item review queue, and cannot write to GitHub",
+  "oneLiner": "Triages 594 open issues into a 10-item review queue, and cannot write to GitHub",
   "status": "shipped",
   "role": "SOLO BUILD",
   "year": "2026",
@@ -17,13 +17,13 @@
   "stack": ["typescript", "node", "vitest", "commander", "github-rest-api", "launchd", "ccline"],
   "metrics": [
     {
-      "value": "603 → 10",
+      "value": "594 → 10",
       "label": "candidates considered, then shortlisted",
       "source": "docs/evidence/scan-summary.json"
     },
     {
-      "value": "62%",
-      "label": "of GitHub's issue endpoint is pull requests (1425 of 2282)",
+      "value": "63%",
+      "label": "of GitHub's issue endpoint is pull requests (1430 of 2287)",
       "source": "docs/evidence/exclusions.json"
     },
     {
@@ -56,14 +56,14 @@
     "audit": "Reading the target repos' live CONTRIBUTING files broke the brief's first locked decision: the named entry repo, modelcontextprotocol/inspector, accepts no pull requests from anyone outside the maintainer team, and two more of the five targets preferred a high-quality issue to a patch.",
     "repaired": [
       "Freshness scored from max(firstSeenAt, createdAt), which described a five-month-old issue as surfaced within the last week; it now measures from createdAt only",
-      "One page per repo produced 3 candidates from vercel/ai because 62% of the issues endpoint is pull requests; adaptive pagination toward non-PR issues took the run from 332 to 604",
+      "One page per repo produced 3 candidates from vercel/ai because most of the issues endpoint is pull requests; adaptive pagination toward non-PR issues took that run from 332 to 604",
       "The first live queue was 7 of 7 candidates from a single repo, since most signals are repo-level and ties broke alphabetically; a per-repo cap of 2 fixed it",
       "The rate-limit measurement was reading a 304 replay of its own earlier response, so it was comparing the budget against a cached copy of itself",
       "PLAYBOOK.md generation stamped staleness marks into the file, making the output time-dependent and the drift test calendar-sensitive rather than drift-sensitive",
       "RepoScan.error was declared and never populated, so a repo whose fetch failed reported 0 kept — indistinguishable from a repo with no open issues"
     ],
     "measured": [
-      "GitHub's issues endpoint returned 1425 pull requests among 2282 fetched items, 62%",
+      "GitHub's issues endpoint returned 1430 pull requests among 2287 fetched items, 63%",
       "A full 12-repo scan costs 76 core requests cold and 0 warm; conditional requests make the weekly re-scan free",
       "search/issues trips a secondary rate limit after ~3 calls at 4s spacing while core REST sat at 4997/5000, which inverted the architecture to core-first",
       "The /rate_limit endpoint is a lagging view: it reported remaining 4810 and did not move across a dozen real requests while x-ratelimit-* headers on the same responses decremented correctly",
