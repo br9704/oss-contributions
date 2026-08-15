@@ -37,3 +37,8 @@ drafts/
 opencode.json
 .cursor/mcp.json
 .vscode/mcp.json
+
+# Local agent hook wiring — hardcoded machine paths, useless to a cloner.
+.claude/settings.json
+.codex/hooks.json
+.cursor/hooks.json
