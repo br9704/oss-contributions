@@ -66,7 +66,7 @@ Precedence when they disagree: masterplan (sequencing) > this file (rules) > eng
 ## Aethereum sync — required workflow
 
 The CLI is installed globally but **not on `PATH`** — invoke it as `~/.npm-global/bin/hive`
-(package `aethereum@0.9.9`, linked from `~/Desktop/REDACTED-PRIVATE/packages/cli`). This project is not yet
+(package `aethereum@0.9.9`, linked from a local checkout). This project is not yet
 wired to a room; Sprint 0 runs `aethereum init`.
 
 > The room join code and the MCP bearer token are **credentials**. They are not recorded in this

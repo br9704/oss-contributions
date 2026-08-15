@@ -589,7 +589,7 @@ the org for. `HANDOFF.md`
 was added so the handover is one page rather than an archaeology exercise across the masterplan.
 *(Sprint D repair: a duplicated clause left here by an in-place edit was removed — it restated the
 preceding two sentences verbatim. Nothing else in this block was touched. `HANDOFF.md` itself was
-deleted in Sprint D by owner decision; it is recoverable at `git show 0c0addd:HANDOFF.md`, and its
+deleted in Sprint D by owner decision; it is recoverable at `git show 4fb603b:HANDOFF.md`, and its
 nine items are the nine above.)*
 **Deferred:** everything above, to Bruno, by directive.
 
@@ -622,7 +622,7 @@ this session owned repo hygiene, `.github/`, pruning, `HANDOFF.md` and this bloc
       tests it asserts three things this project actually cares about: the guard test as its own
       named step, `PLAYBOOK.md` regenerating byte-identically from `watchlist.json`, and the
       statusline exiting 0 with an empty stderr on garbage input. All three verified locally first.
-- [x] Deleted `HANDOFF.md` per owner decision. Recoverable at `git show 0c0addd:HANDOFF.md`; its
+- [x] Deleted `HANDOFF.md` per owner decision. Recoverable at `git show 4fb603b:HANDOFF.md`; its
       nine items are Sprint 10's nine items, which is where they now live.
 
 ### Unbounded growth — found by the audit, not by the brief
@@ -682,6 +682,22 @@ than worked around.
   verifications recorded with evidence pointers.
 - One masterplan repair: a duplicated clause in Sprint 10's As-shipped delta, left by an in-place
   edit, was removed. Noted inline there rather than silently.
+- **The CI workflow found, on its very first push, that the statusline invariant had never actually
+  held.** This is the most interesting defect of the sprint, and it was found by a check written in
+  this sprint to verify something everyone believed was already true. `segment/ccline.mjs` imported
+  four `ccline-cli` modules **statically**, and `ccline-cli` exists on this machine only as a
+  `node_modules` symlink created for the Sprint 6 verification. On a clean checkout the process died
+  with `ERR_MODULE_NOT_FOUND` — **exit 1, with a stack trace on stderr**, which is the exact opposite
+  of the invariant inherited from `ccline`: *a broken segment must never disturb a Claude Code
+  session.* Every verification either session ever ran, including Sprint 6's, was on a machine where
+  the dependency happened to be installed, so the evidence was real but incomplete. Fixed by making
+  every import dynamic and moving it inside the `try`. Re-verified independently, both directions:
+  with `node_modules/ccline-cli` moved away, garbage on stdin gives **exit 0, zero bytes of stderr,
+  zero bytes of stdout**; with it restored, the segment renders `oss 10` as before. CI green at
+  `827dea0`.
+  The lesson generalises past this repo: **a fail-soft guarantee verified only on the developer's
+  machine is not verified.** The invariant needed a machine that had never had the dependency, and CI
+  was the first such machine.
 - **Policy drift detection fired for real, on its second-ever live run**, and this is the best thing
   in the sprint. The 2026-08-15 re-scan found `modelcontextprotocol/python-sdk` had changed its
   CONTRIBUTING since the 2026-08-14 reading — SHA `b0fb9fa` → `0925132` — and the queue printed the
