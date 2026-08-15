@@ -155,8 +155,15 @@ findable from the top ten, where everything scores high by construction, which i
 also seven candidates from one repo, since most signals are repo-level and ties broke
 alphabetically; the per-repo cap of two exists because of that run.
 
-The documentation pass found two more. `scripts/` sat outside the typecheck despite holding two npm
-entry points, and widening `tsconfig.json` to include it surfaced a dead import on the first run.
+The documentation pass found three more, one of them on the first public push. CI runs a step
+asserting the statusline segment is fail-soft — garbage on stdin must produce exit 0 and an empty
+stderr — and it failed immediately, because `ccline-cli` is a peer dependency that exists as a local
+symlink here and is simply absent in a clean checkout. A static `import` of a missing module is an
+uncatchable resolution failure that exits 1 with a stack trace on stderr, which is precisely what
+the inherited invariant forbids. The segment had only ever been fail-soft on a machine where its
+dependency was installed. Every import is now dynamic and inside the try. `scripts/` also sat
+outside the typecheck despite holding two npm entry points, and widening `tsconfig.json` to include
+it surfaced a dead import on the first run.
 And `ossq scan` grew its own output directories forever — `runs/` had reached 6.1 MB and `.cache/`
 22 MB — so the scan now keeps its newest twelve run artifacts and drops cache entries older than
 thirty days, fail-soft, because a scan that cannot tidy up is still a good scan.

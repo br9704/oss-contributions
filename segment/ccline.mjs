@@ -5,38 +5,55 @@
  * Wire it with:
  *   {"statusLine": {"type": "command", "command": "node /abs/path/segment/ccline.mjs"}}
  *
- * Installing it is Bruno's call, so it lives in Sprint 10. Everything here is
- * deliberately thin — all the logic is in `queue-segment.ts`, which is tested
- * without ccline present. ccline's own rules are respected: returning null is
- * normal, throwing is survivable, and expensive work would be async (there is
- * none — this reads one small local file and never touches the network).
+ * Everything here is deliberately thin — all the logic is in `queue-segment.ts`,
+ * which is tested without ccline present. ccline's own rules are respected:
+ * returning null is normal, throwing is survivable, and expensive work would be
+ * async (there is none — this reads one small local file and never touches the
+ * network).
+ *
+ * The invariant inherited from ccline, and the reason for the shape below:
+ * **this process must never exit non-zero and never write to stderr.** A broken
+ * segment must not disturb a Claude Code session. `ccline-cli` is a peer
+ * dependency that is simply absent in a fresh clone and in CI, and a static
+ * `import` of a missing module is an uncatchable module-resolution failure that
+ * exits 1 with a stack trace on stderr — the exact thing the invariant forbids.
+ * So every import is dynamic and inside the try, and any failure at all means
+ * this says nothing and exits 0. Found by CI on the first public push.
  */
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { createRegistry } from "ccline-cli/segments";
-import { loadConfig } from "ccline-cli/config";
-import { parsePayload, toCtx } from "ccline-cli/payload";
-import { renderLine } from "ccline-cli/render";
-import { renderQueueSegment } from "./queue-segment.ts";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const queuePath = resolve(here, "..", "runs", "queue.json");
 
-const registry = createRegistry([
-  {
-    name: "oss",
-    summary: "Open OSS contribution candidates waiting in the queue",
-    render: (ctx) => renderQueueSegment(queuePath, ctx.now ?? Date.now()),
-  },
-]);
+try {
+  const [segments, config, payloadMod, render, queue] = await Promise.all([
+    import("ccline-cli/segments"),
+    import("ccline-cli/config"),
+    import("ccline-cli/payload"),
+    import("ccline-cli/render"),
+    import("./queue-segment.ts"),
+  ]);
 
-let raw = "";
-for await (const chunk of process.stdin) raw += chunk;
+  const registry = segments.createRegistry([
+    {
+      name: "oss",
+      summary: "Open OSS contribution candidates waiting in the queue",
+      render: (ctx) => queue.renderQueueSegment(queuePath, ctx.now ?? Date.now()),
+    },
+  ]);
 
-const payload = parsePayload(raw);
-const base = loadConfig({ cwd: payload.cwd ?? process.cwd(), env: process.env });
-const config = { ...base, segments: [...(base.segments ?? []), "oss"] };
-const ctx = toCtx(payload, { config, env: process.env, now: Date.now() });
+  let raw = "";
+  for await (const chunk of process.stdin) raw += chunk;
 
-const line = await renderLine(ctx, registry);
-if (line !== "") console.log(line);
+  const payload = payloadMod.parsePayload(raw);
+  const base = config.loadConfig({ cwd: payload.cwd ?? process.cwd(), env: process.env });
+  const merged = { ...base, segments: [...(base.segments ?? []), "oss"] };
+  const ctx = payloadMod.toCtx(payload, { config: merged, env: process.env, now: Date.now() });
+
+  const line = await render.renderLine(ctx, registry);
+  if (line !== "") console.log(line);
+} catch {
+  // A segment with nothing to say says nothing. Never a message, never a stack
+  // trace, never a non-zero exit — see the invariant above.
+}
